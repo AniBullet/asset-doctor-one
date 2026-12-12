@@ -121,11 +121,12 @@ namespace GalleryLocal
 		void Open()
 		{
 			Panel = SNew(SAssetDoctorPanel);
-			// Large enough to read at 1:1 on a 1920x1080 card next to a caption.
+			// Drawn at 1.5x (see RunTest), placed 1:1 under a one-line title on a 1920x1080 card: no resampling, so the
+			// text stays sharp, and large enough to read where Fab shows the picture smaller.
 			Window = SNew(SWindow)
 				.Title(FText::FromString(TEXT("Asset Doctor")))
 				.ScreenPosition(FVector2D(40, 40))
-				.ClientSize(FVector2D(1320, 900))
+				.ClientSize(FVector2D(1794, 860)) // with the border and title bar: 1800x900, the frame on the card
 				.AutoCenter(EAutoCenter::None)
 				.SizingRule(ESizingRule::UserSized)
 				[
@@ -136,7 +137,7 @@ namespace GalleryLocal
 
 		void Shot(const FString& Name)
 		{
-			FIntVector Size;
+			FIntVector Size(0, 0, 0);
 			TArray<FColor> Data;
 			if (!Window.IsValid() || !FSlateApplication::Get().TakeScreenshot(Window.ToSharedRef(), Data, Size) || Data.Num() == 0)
 			{
@@ -189,6 +190,8 @@ bool FAssetDoctorGalleryTest::RunTest(const FString& Parameters)
 	const FString Language = FInternationalization::Get().GetCurrentLanguage()->GetName();
 	IFileManager::Get().Delete(*File, false, true, true);
 	FInternationalization::Get().SetCurrentLanguage(TEXT("en"));
+	const float Scale = FSlateApplication::Get().GetApplicationScale();
+	FSlateApplication::Get().SetApplicationScale(1.5f);
 
 	const TSharedRef<FGallery> G = MakeShared<FGallery>(*this, Dir);
 	TArray<FStep> Steps;
@@ -227,9 +230,10 @@ bool FAssetDoctorGalleryTest::RunTest(const FString& Parameters)
 		}
 	}, 10 });
 	Steps.Add({ TEXT("naming shot"), [G]() { G->Shot(TEXT("naming")); }, 2 });
-	Steps.Add({ TEXT("restore"), [this, G, File, Saved, bHadFile, Language]()
+	Steps.Add({ TEXT("restore"), [this, G, File, Saved, bHadFile, Language, Scale]()
 	{
 		G->Close();
+		FSlateApplication::Get().SetApplicationScale(Scale);
 		FInternationalization::Get().SetCurrentLanguage(Language);
 		IFileManager::Get().Delete(*File, false, true, true);
 		if (bHadFile)

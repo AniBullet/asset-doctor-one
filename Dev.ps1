@@ -145,7 +145,11 @@ switch ($Command) {
 
         # What the command line prints on the same folder, for the CI picture.
         $Json = Join-Path $Raw "report.json"
+        # The editor prints UTF-8; read it as such, or non-English asset names come out garbled.
+        $Encoding = [Console]::OutputEncoding
+        [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
         $Printed = & (Get-EditorCmd) $Project -run=AssetDoctor /Game/Demo "-Json=$Json" -FailOn=warning -unattended -nopause -nosplash -nullrhi 2>&1
+        [Console]::OutputEncoding = $Encoding
         $Exit = $LASTEXITCODE
         $Lines = @("> UnrealEditor-Cmd.exe MyGame.uproject -run=AssetDoctor /Game/Demo -Json=report.json -FailOn=warning")
         $Lines += $Printed | ForEach-Object { "$_" } | Where-Object { $_ -match "LogAssetDoctor: " } | ForEach-Object { $_ -replace "^.*LogAssetDoctor: (Display: |Warning: |Error: )?", "" } | ForEach-Object { $_.Replace(($Json -replace '\\', '/'), "report.json").Replace($Json, "report.json") }

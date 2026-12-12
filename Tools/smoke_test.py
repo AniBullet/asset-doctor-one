@@ -28,6 +28,19 @@ def log(message):
     unreal.log("[smoke] " + message)
 
 
+def delete_folder(folder):
+    """Delete a content folder. Blueprints go one by one first: UE 5.7 asserts (This->IsA(this)) when DeleteDirectory
+    force-deletes a new Blueprint after an earlier DeleteDirectory in the same session, with or without this plugin."""
+    library = unreal.EditorAssetLibrary
+    for path in library.list_assets(folder, recursive=True, include_folder=False):
+        data = library.find_asset_data(path)
+        class_path = getattr(data, "asset_class_path", None)
+        name = str(class_path.asset_name) if class_path is not None else str(data.asset_class)
+        if name == "Blueprint":
+            library.delete_asset(path)
+    library.delete_directory(folder)
+
+
 def make(name, folder, asset_class, factory):
     asset = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, folder, asset_class, factory)
     if asset is None:
@@ -150,7 +163,7 @@ def profile_checks(expect, library):
             write_back = open(path, "wb")
             write_back.write(saved)
             write_back.close()
-        library.delete_directory(third)
+        delete_folder(third)
 
 
 def issue_set(report):
@@ -635,7 +648,7 @@ def skill_checks(expect, library):
             saved = handle.read()
         os.remove(path)
     if library.does_directory_exist(SKILL_ROOT):
-        library.delete_directory(SKILL_ROOT)
+        delete_folder(SKILL_ROOT)
     folder = tempfile.mkdtemp(prefix="adoskill")
     try:
         # a project that names its materials MAT_, plus a third-party folder it does not care about
@@ -699,7 +712,7 @@ def skill_checks(expect, library):
                 handle.write(saved)
         shutil.rmtree(folder, ignore_errors=True)
         if library.does_directory_exist(SKILL_ROOT):
-            library.delete_directory(SKILL_ROOT)
+            delete_folder(SKILL_ROOT)
 
 
 def run():
@@ -712,7 +725,7 @@ def run():
 
     library = unreal.EditorAssetLibrary
     if library.does_directory_exist(ROOT):
-        library.delete_directory(ROOT)
+        delete_folder(ROOT)
 
     # --- wrong on purpose ---
     make("rock", ROOT + "/Env", unreal.Material, unreal.MaterialFactoryNew())                    # no prefix -> M_Rock
@@ -766,7 +779,7 @@ def run():
     expect(report.get("redirectors", 0) == 0, "no redirectors left behind (got %s)" % report.get("redirectors"))
 
     if not KEEP:
-        library.delete_directory(ROOT)
+        delete_folder(ROOT)
 
     log("FAILED: %d check(s), see the lines marked FAIL above" % len(failures) if failures else "PASSED")
 

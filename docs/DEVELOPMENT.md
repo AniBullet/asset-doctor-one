@@ -29,6 +29,7 @@
 1. `.\Dev.ps1 link -Project <你的 .uproject>`，再 `.\Dev.ps1 build`。有编译错误：只贴**第一条** error 和它前后几行。
 2. `.\Dev.ps1 test`：引擎内跑命名用例（和 CI 上的主机测试是同一批），以及 `AssetDoctorOne.Panel.RulesPage`：无界面把规则页和整个面板真的构造出来，每个规范（含单独设置的页签、不检查的文件夹、更多）都选一遍，两种语言的文字引擎字体都画得出，改动写进 `Config/AssetDoctorOne/Profile.json` 再读回来。
 3. `.\Dev.ps1 smoke`：主流程（扫描、建议名、改名、清重定向器、JSON）走一遍，每项一行 `ok` / `FAIL`。也可以在编辑器里 `工具 > 执行 Python 脚本` 选 `Tools/smoke_test.py`；把脚本里 `KEEP` 改成 `True` 会留下测试资产，方便在面板上手点。
+   - UE 5.7 自身的坑（不装插件也复现）：同一次会话里先 `DeleteDirectory` 过一个文件夹，再用它强删新建的蓝图，会断言 `This->IsA(this)` 崩掉。脚本里删文件夹一律走 `delete_folder`：先单个删蓝图，再删文件夹。插件自己的修复只删空文件夹，不受影响。
 4. 开面板手点一遍，对照 `docs/PLAN.md` 里“要顺带确认的假设”。
 5. `.\BuildAllEngines.ps1`：装了的引擎版本各编一次。
 
@@ -57,7 +58,7 @@
 
 ## 商品图（`Dev.ps1 gallery`）
 
-用一个空项目跑：`Tools/gallery_content.py` 在 `/Game/Demo` 造一批典型错误（它只删自己造的 `/Game/Demo`，项目自己有这个文件夹就停下），导出 HTML 报告和 JSON 开头；再跑一次命令行，记下它真实打印的内容；然后 `AssetDoctorOne.Gallery`（`Private/Tests/AssetDoctorGalleryTests.cpp`）把面板离屏画出来：扫描结果、修复后、规则页、自定义前缀表；最后 `Tools/make_gallery.py` 用浏览器把它们排成 1920×1080 的 JPEG，放进 `docs/fab/gallery/`，并检查 Fab 的限制（每张 < 3 MB，合计 < 25 MB）。图里的文字是英文。
+用一个空项目跑：`Tools/gallery_content.py` 在 `/Game/Demo` 造一批典型错误（它只删自己造的 `/Game/Demo`，项目自己有这个文件夹就停下），导出 HTML 报告；再跑一次命令行，记下它真实打印的内容；然后 `AssetDoctorOne.Gallery`（`Private/Tests/AssetDoctorGalleryTests.cpp`）按 1.5 倍界面缩放把面板离屏画出来（1800×900）：扫描结果、修复后、规则页、自定义前缀表；最后 `Tools/make_gallery.py` 用浏览器把它们原尺寸贴到 1920×1080 的 PNG 上（上面一行标题，不缩放，缩放会糊），放进 `docs/fab/gallery/`，并检查 Fab 的限制（每张 < 3 MB，合计 < 25 MB）。图里的文字是英文。
 
 ## 调试手段
 
