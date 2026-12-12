@@ -119,6 +119,8 @@ private:
 	/** Opens a menu that lets the user pick one folder / one class, then calls OnPicked with its path. */
 	static TSharedRef<SWidget> MakeFolderButton(TFunction<void(const FString&)> OnPicked);
 	static TSharedRef<SWidget> MakeClassButton(const FText& Label, TFunction<void(const FString&)> OnPicked);
+	/** What "Add type..." offers: asset types only. */
+	static TSharedRef<class IClassViewerFilter> MakeAssetTypeFilter();
 
 	static FString ParamKey(int32 Index, const AssetDoctor::FParam& Param);
 	bool IsCustomShown(int32 Index, const AssetDoctor::FParam& Param) const;

@@ -6,7 +6,14 @@
 #include "AssetDoctorText.h"
 #include "Brushes/SlateColorBrush.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "ClassViewerFilter.h"
 #include "ClassViewerModule.h"
+#include "Components/ActorComponent.h"
+#include "Engine/DataAsset.h"
+#include "Factories/Factory.h"
+#include "GameFramework/Actor.h"
+#include "UObject/UObjectIterator.h"
 #include "ContentBrowserModule.h"
 #include "Core/NamingTable.h"
 #include "Core/ProfileWriter.h"
@@ -29,6 +36,7 @@
 #include "Widgets/Layout/SGridPanel.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SWrapBox.h"
+#include "Widgets/Notifications/SPopUpErrorText.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -48,6 +56,68 @@ namespace RulesPageLocal
 	const FLinearColor PageGood = AssetDoctorStyle::Green();
 
 	const TCHAR* const ProfileName = TEXT("Config/AssetDoctorOne/Profile.json");
+
+	/** "Add type..." lists asset types, not the editor's ten thousand classes: what a factory makes or imports, data
+	 *  asset classes (the project's own among them), and the class of every asset the project already has. */
+	class FAssetTypeFilter : public IClassViewerFilter
+	{
+	public:
+		FAssetTypeFilter()
+		{
+			const EClassFlags Skip = CLASS_Abstract | CLASS_Deprecated | CLASS_NewerVersionExists | CLASS_Hidden;
+			for (TObjectIterator<UClass> It; It; ++It)
+			{
+				const UClass* Class = *It;
+				if (Class->HasAnyClassFlags(Skip))
+				{
+					continue;
+				}
+				if (Class->IsChildOf(UFactory::StaticClass()))
+				{
+					if (const UFactory* Factory = Class->GetDefaultObject<UFactory>())
+					{
+						Add(Factory->GetSupportedClass());
+					}
+				}
+				else if (Class->IsChildOf(UDataAsset::StaticClass()))
+				{
+					Add(Class);
+				}
+			}
+			FARFilter Filter;
+			Filter.PackagePaths.Add(FName(TEXT("/Game")));
+			Filter.bRecursivePaths = true;
+			TArray<FAssetData> Assets;
+			FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry").Get().GetAssets(Filter, Assets);
+			for (const FAssetData& Asset : Assets)
+			{
+				Add(Asset.GetClass());
+			}
+		}
+
+		virtual bool IsClassAllowed(const FClassViewerInitializationOptions&, const UClass* InClass, TSharedRef<FClassViewerFilterFuncs>) override
+		{
+			return Allowed.Contains(InClass);
+		}
+
+		// Blueprint classes that are not loaded are not asset types: their assets are Blueprints.
+		virtual bool IsUnloadedClassAllowed(const FClassViewerInitializationOptions&, const TSharedRef<const IUnloadedBlueprintData>, TSharedRef<FClassViewerFilterFuncs>) override
+		{
+			return false;
+		}
+
+	private:
+		void Add(const UClass* Class)
+		{
+			if (Class && Class != UObject::StaticClass() && !Class->IsChildOf(AActor::StaticClass()) && !Class->IsChildOf(UActorComponent::StaticClass())
+				&& !Class->HasAnyClassFlags(CLASS_Deprecated | CLASS_NewerVersionExists))
+			{
+				Allowed.Add(Class);
+			}
+		}
+
+		TSet<const UClass*> Allowed;
+	};
 
 	AssetDoctor::FEntry* MutableEntryAt(AssetDoctor::FProfile& Profile, int32 Index)
 	{
@@ -389,18 +459,18 @@ TSharedRef<SWidget> SAssetDoctorRulesPage::MakeLevelDropdown(const FText& Curren
 
 TSharedRef<SWidget> SAssetDoctorRulesPage::MakeValueBox(const FString& Text, const FText& Hint, int32 Width, TFunction<FText(const FString&)> Validate, TFunction<void(const FString&)> Apply)
 {
-	// The box needs to reach itself to show its error, and it cannot hold a reference to itself.
-	const TSharedRef<TWeakPtr<SEditableTextBox>> Self = MakeShared<TWeakPtr<SEditableTextBox>>();
+	// Validation goes through OnVerifyTextChanged: the box then keeps a wrong value red after Enter and does not
+	// commit it. Checked only in OnTextChanged, the box clears the error on Enter and the field looks accepted.
+	// The error widget is made here: the box's own default one is only added on its next tick.
 	const TSharedRef<SEditableTextBox> Box = SNew(SEditableTextBox)
 		.Text(FText::FromString(Text))
 		.HintText(Hint)
 		.ToolTipText(Hint)
-		.OnTextChanged_Lambda([Self, Validate](const FText& NewText)
+		.ErrorReporting(SNew(SPopupErrorText))
+		.OnVerifyTextChanged_Lambda([Validate](const FText& NewText, FText& OutError)
 		{
-			if (const TSharedPtr<SEditableTextBox> Pinned = Self->Pin())
-			{
-				Pinned->SetError(Validate(NewText.ToString()));
-			}
+			OutError = Validate(NewText.ToString());
+			return OutError.IsEmpty();
 		})
 		.OnTextCommitted_Lambda([Validate, Apply](const FText& NewText, ETextCommit::Type Reason)
 		{
@@ -410,7 +480,7 @@ TSharedRef<SWidget> SAssetDoctorRulesPage::MakeValueBox(const FString& Text, con
 				Apply(Typed);
 			}
 		});
-	*Self = Box;
+	Box->SetError(FText::GetEmpty());
 	return SNew(SBox).WidthOverride(float(Width))[ Box ];
 }
 
@@ -490,6 +560,11 @@ TSharedRef<SWidget> SAssetDoctorRulesPage::MakeFolderButton(TFunction<void(const
 		});
 }
 
+TSharedRef<IClassViewerFilter> SAssetDoctorRulesPage::MakeAssetTypeFilter()
+{
+	return MakeShared<RulesPageLocal::FAssetTypeFilter>();
+}
+
 TSharedRef<SWidget> SAssetDoctorRulesPage::MakeClassButton(const FText& Label, TFunction<void(const FString&)> OnPicked)
 {
 	return SNew(SComboButton)
@@ -503,8 +578,8 @@ TSharedRef<SWidget> SAssetDoctorRulesPage::MakeClassButton(const FText& Label, T
 			FClassViewerInitializationOptions Options;
 			Options.Mode = EClassViewerMode::ClassPicker;
 			Options.DisplayMode = EClassViewerDisplayMode::ListView;
-			Options.bShowObjectRootClass = true;
 			Options.NameTypeToDisplay = EClassViewerNameTypeToDisplay::ClassName;
+			Options.ClassFilters.Add(MakeAssetTypeFilter());
 			return SNew(SBox).WidthOverride(360.f).HeightOverride(420.f)
 			[
 				ClassViewer.CreateClassViewer(Options, FOnClassPicked::CreateLambda([OnPicked](UClass* Class)
