@@ -146,6 +146,8 @@ Skills/asset-doctor/     给 agent 的 skill（Markdown，随插件分发；不�
 - 写检查配置文件（`AssetDoctorProfileStore`）：`FFileHelper::SaveStringToFile(String, File, EEncodingOptions::ForceUTF8WithoutBOM)` 对只读文件返回 false 而不是抛错；`IFileManager::IsReadOnly`、`IFileManager::Delete(File, false, EvenReadOnly = true, Quiet = true)`、`IFileManager::DeleteDirectory(Dir, false, false)`（只删空目录）；`USourceControlHelpers::CheckOutOrAddFile(File, bSilent)`、`MarkFileForDelete(File, bSilent)`、`LastErrorMsg()` 的名字和签名在 5.1–5.9 一致（凭记忆，由 `BuildAllEngines.ps1` 与带版本控制的项目确认；没有版本控制提供者的环境里签出 / 标记添加 / 标记删除这几条路没有跑过）
 - 写出的文件依赖 `FJsonObject::Values` 的遍历顺序等于文件里的书写顺序（读到的未知字段和成员顺序靠它原样写回）；冒烟测试在 5.9 上验证了“手写文件保留未知字段与成员顺序”
 - `Core/Standards.h` 里的中文是 UTF-8 窄字符串字面量，经 `UTF8_TO_TCHAR` 转成 `FString`（5.1 与 5.9 的 DLL 里已确认是 UTF-8 字节，其余版本待 `BuildAllEngines.ps1` 与面板里看中文）
+- 界面测试（UiLive、Gallery）用到的引擎接口凭记忆写、在 5.1 / 5.8 上编过：`FSlateApplication::TakeScreenshot(Widget, TArray<FColor>&, FIntVector&)` 同步返回像素；`ProcessMouseMoveEvent`、`ProcessMouseButtonDownEvent(nullptr, …)`、`ProcessMouseButtonUpEvent`、`ProcessKeyCharEvent`、`ProcessKeyDownEvent` / `ProcessKeyUpEvent` 的签名 5.1–5.9 一致；`-RenderOffscreen` 时 Windows 上是 Null 平台应用（虚拟窗口、`FNullCursor`）；`SSearchBox` 默认停顿后才通知文字变化
+- 规则页前缀表的类型列宽由 `FSlateFontMeasure::Measure` 量最长的类型名得出，窄时按字符换行（`ETextWrappingPolicy::AllowPerCharacterWrapping`，5.1 已有）
 - 贴图尺寸取自资产注册表的 `Dimensions` 标签
 - 内容浏览器路径视图返回的虚拟路径以 `/All/` 开头
 - 规则页（`SAssetDoctorRulesPage`）：`FContentBrowserModule::Get().CreatePathPicker(FPathPickerConfig)` 的 `OnPathSelected` 默认给内部路径（`/Game/UI`），在 5.1 与 5.9 的头文件里核对过；没有 `DefaultPath` 时不触发初始选中（凭记忆，手测）。类选择器用 `FClassViewerModule::CreateClassViewer`（模块 `ClassViewer`，`EClassViewerMode::ClassPicker`、`EClassViewerDisplayMode::ListView`、`bShowObjectRootClass`、`FOnClassPicked`），选中类写成 `UClass::GetPathName()`（`/Script/Engine.StaticMesh`）；默认不加过滤，类表是否包含所有资产类、搜索框好不好用待手测
@@ -160,6 +162,8 @@ Skills/asset-doctor/     给 agent 的 skill（Markdown，随插件分发；不�
   自定义命名前缀表默认折成一行摘要，“展开编辑”后上方有 `SSearchBox`（`InitialText`、`HintText`、`OnTextChanged`）筛选；筛掉的行每个格子包一层 `SBox` 设 `Collapsed`，靠 `SGridPanel` 不给折叠的格子留位置（凭记忆，`Dev.ps1 shot` 的 `07c_table_filtered` 图里看）；
   没验证的：窄窗口（右栏窄于约 600 px）下展开的前缀表——一行约 520 px（标签列取最长的“Blueprint, parent GameplayCueNotify_Actor”），右栏只有竖向滚动，窄了会被截断（`Dev.ps1 shot` 的 `07d_table_narrow` 图）；勾选框的对勾在离屏渲染里画不出来（已勾的显示成实心蓝块，和已存在的截图一致），真实编辑器里的对勾没有对过；下拉菜单展开后的样子、悬停与按下状态没有离屏渲染过
 - 截图测试（`AssetDoctorOne.UiShot`，`Dev.ps1 shot`）：`FWidgetRenderer(true, true)` 加 `CreateTargetFor(Size, TF_Bilinear, false)` 颜色才对（5.9 上试过四种组合）；`GUsingNullRHI` 在 `RHI.h` 里声明，5.1–5.9 都在（凭记忆，由编译确认）；`SMenuAnchor::OnGetMenuContent`、`SEditableTextBox::OnEditableTextChanged / OnEditableTextCommitted` 是受保护成员，测试用派生类取成员指针拿到，引擎改名会编译失败
+- 规则页的数值输入框用 `OnVerifyTextChanged` 校验，并在构造时传 `.ErrorReporting(SNew(SPopupErrorText))`：只在 `OnTextChanged` 里 `SetError` 时，引擎的提交处理会在回车时清掉错误，框里留着错值却不再标红；不传 `ErrorReporting` 时默认的错误控件要等下一帧的活动计时器才建，离屏测试里 `HasError()` 永远是假（5.8 源码核对，5.1 头文件有同名参数）
+- “添加类型…”的类过滤（`IClassViewerFilter`，`FClassViewerInitializationOptions::ClassFilters`）：工厂的 `GetSupportedClass()`、`UDataAsset` 子类、`/Game` 下已有资产的类，去掉 Actor / 组件；`ClassFilters` 在 5.1 已有（旧的单个 `ClassFilter` 已弃用），5.1 与 5.8 编过，5.9 待编
 - 只改大小写的重命名（`sm_Rock` → `SM_Rock`）在 Windows 上能成功
 - 插件类型的类路径（Niagara、Control Rig、媒体等）
 - `UUserDefinedStruct` 在新版本搬到了 CoreUObject（规则里两个路径都列了）

@@ -66,6 +66,7 @@ public:
 private:
 	/** The screenshot test (Tests/AssetDoctorUiShotTests.cpp) stands in for the folder and class pickers it cannot click. */
 	friend struct FRulesPageShotAccess;
+	friend struct FAssetDoctorGalleryAccess;
 
 	enum class EPane : uint8
 	{
@@ -119,6 +120,8 @@ private:
 	/** Opens a menu that lets the user pick one folder / one class, then calls OnPicked with its path. */
 	static TSharedRef<SWidget> MakeFolderButton(TFunction<void(const FString&)> OnPicked);
 	static TSharedRef<SWidget> MakeClassButton(const FText& Label, TFunction<void(const FString&)> OnPicked);
+	/** What "Add type..." offers: asset types only. */
+	static TSharedRef<class IClassViewerFilter> MakeAssetTypeFilter();
 
 	static FString ParamKey(int32 Index, const AssetDoctor::FParam& Param);
 	bool IsCustomShown(int32 Index, const AssetDoctor::FParam& Param) const;

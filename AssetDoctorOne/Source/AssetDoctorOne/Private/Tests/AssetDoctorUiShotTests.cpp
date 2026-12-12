@@ -8,10 +8,14 @@
 #include "AssetDoctorText.h"
 #include "Core/ProfileEdit.h"
 #include "SAssetDoctorRulesPage.h"
+#include "ClassViewerFilter.h"
+#include "ClassViewerModule.h"
+#include "Engine/Texture2D.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Framework/Application/SlateApplication.h"
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
+#include "Kismet/GameplayStatics.h"
 #include "Input/HittestGrid.h"
 #include "Internationalization/Culture.h"
 #include "Internationalization/Internationalization.h"
@@ -56,6 +60,11 @@ struct FRulesPageShotAccess
 	{
 		Page.AddTypes.AddUnique(ClassPath);
 		Page.RequestRebuild();
+	}
+	static bool OffersType(const UClass* Class)
+	{
+		const TSharedRef<FClassViewerFilterFuncs> Funcs = MakeShared<FClassViewerFilterFuncs>();
+		return SAssetDoctorRulesPage::MakeAssetTypeFilter()->IsClassAllowed(FClassViewerInitializationOptions(), Class, Funcs);
 	}
 };
 
@@ -434,15 +443,20 @@ namespace UiShotLocal
 		if (const TSharedPtr<SEditableTextBox> Box = S.TypeInto(S.LineOf(L.MaxSize, FName(TEXT("SEditableTextBox"))), FName(TEXT("SEditableTextBox")), TEXT("12x")))
 		{
 			S.Shot(TEXT("03b_custom_wrong"), FVector2D(1000, 700), false);
-			Test.TestFalse(TEXT("[uishot] a wrong custom value turns the box red"), Box->HasError());
+			Test.TestTrue(TEXT("[uishot] a wrong custom value turns the box red"), Box->HasError());
 			FString Before;
 			FFileHelper::LoadFileToString(Before, *File);
 			FTextBoxPeek::Commit(*Box, FText::FromString(TEXT("12x")));
 			FString After;
 			FFileHelper::LoadFileToString(After, *File);
 			Test.TestEqual(TEXT("[uishot] a wrong custom value is not saved"), After, Before);
+			Test.TestTrue(TEXT("[uishot] the box stays red after Enter"), Box->HasError());
 		}
 		S.Log(TEXT("custom"));
+
+		// "Add type..." lists asset types, not every class of the editor.
+		Test.TestTrue(TEXT("[uishot] Add type offers Texture2D"), FRulesPageShotAccess::OffersType(UTexture2D::StaticClass()));
+		Test.TestFalse(TEXT("[uishot] Add type does not offer a function library"), FRulesPageShotAccess::OffersType(UGameplayStatics::StaticClass()));
 
 		// An override for UI textures.
 		S.ClickText(L.AddOverride);

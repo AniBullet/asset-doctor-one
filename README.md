@@ -14,13 +14,11 @@ Unreal Engine Asset Convention Checker & Batch Fixer
 
 </div>
 
-> 开发中：v0.1 的代码已就位，还没在各引擎版本上编译验证，暂未上架 Fab。
-
 给项目资产做体检：右键文件夹，查出不合规范的命名、文件夹、路径和贴图尺寸，命名问题勾选后一键修复。
 
-![面板设计原型](docs/design/preview.png)
+![扫描结果](docs/fab/gallery/02_results.jpg)
 
-<sub>上图来自界面设计原型（[可点版本](docs/design/ui-v2.html)），不是编辑器实拍；上架前会换成真实截图。</sub>
+<sub>编辑器实拍（`.\Dev.ps1 gallery` 生成）。更多图在 [docs/fab/gallery](docs/fab/gallery)。</sub>
 
 ## 功能
 

@@ -239,7 +239,9 @@ int32 UAssetDoctorCommandlet::Main(const FString& Params)
 		const FString Extra = Issue.IsRename() ? TEXT("-> ") + Issue.SuggestedName : Issue.Detail.ToString();
 		UE_LOG(LogAssetDoctor, Display, TEXT("[%s] %s  %s  %s"), SeverityNames[Severity], *Issue.RuleId.ToString(), *Target, *Extra);
 	}
-	UE_LOG(LogAssetDoctor, Display, TEXT("Asset Doctor: %d assets checked, %d errors, %d warnings, %d infos."), Report.NumAssets, Counts[0], Counts[1], Counts[2]);
+	UE_LOG(LogAssetDoctor, Display, TEXT("Asset Doctor: %d %s checked, %d %s, %d %s, %d %s."),
+		Report.NumAssets, Report.NumAssets == 1 ? TEXT("asset") : TEXT("assets"), Counts[0], Counts[0] == 1 ? TEXT("error") : TEXT("errors"),
+		Counts[1], Counts[1] == 1 ? TEXT("warning") : TEXT("warnings"), Counts[2], Counts[2] == 1 ? TEXT("info") : TEXT("infos"));
 	if (NumKnown > 0)
 	{
 		UE_LOG(LogAssetDoctor, Display, TEXT("Asset Doctor: %d known issues from the baseline are not listed or counted."), NumKnown);

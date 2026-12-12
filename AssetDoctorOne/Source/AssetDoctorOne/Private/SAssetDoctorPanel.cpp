@@ -344,7 +344,7 @@ void SAssetDoctorPanel::Construct(const FArguments& InArgs)
 							}
 							if (Items.Num() == 0)
 							{
-								return FText::Format(Tr(TEXT("All {0} assets are healthy."), TEXT("{0} 个资产全部健康。")), Report.NumAssets);
+								return FText::Format(Tr(TEXT("{0}|plural(one=The asset is,other=All {0} assets are) healthy."), TEXT("{0} 个资产全部健康。")), Report.NumAssets);
 							}
 							return Tr(TEXT("No issue matches the current filter."), TEXT("没有符合筛选条件的问题。"));
 						})
@@ -690,8 +690,8 @@ TSharedRef<SWidget> SAssetDoctorPanel::MakeHealthBar()
 								return Tr(TEXT("No issues"), TEXT("没有问题"));
 							}
 							return NumFixableTotal > 0
-								? FText::Format(Tr(TEXT("{0} issues, {1} of them fixable with one click"), TEXT("{0} 个问题，其中 {1} 个可一键修复")), Items.Num(), NumFixableTotal)
-								: FText::Format(Tr(TEXT("{0} issues"), TEXT("{0} 个问题")), Items.Num());
+								? FText::Format(Tr(TEXT("{0} {0}|plural(one=issue,other=issues), {1} of them fixable with one click"), TEXT("{0} 个问题，其中 {1} 个可一键修复")), Items.Num(), NumFixableTotal)
+								: FText::Format(Tr(TEXT("{0} {0}|plural(one=issue,other=issues)"), TEXT("{0} 个问题")), Items.Num());
 						})
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)
@@ -701,7 +701,7 @@ TSharedRef<SWidget> SAssetDoctorPanel::MakeHealthBar()
 						.ColorAndOpacity(FSlateColor::UseSubduedForeground())
 						.Text_Lambda([this]
 						{
-							const FText Checked = FText::Format(Tr(TEXT("{0} assets checked in {1} s"), TEXT("已检查 {0} 个资产 · 用时 {1} 秒")),
+							const FText Checked = FText::Format(Tr(TEXT("{0} {0}|plural(one=asset,other=assets) checked in {1} s"), TEXT("已检查 {0} 个资产 · 用时 {1} 秒")),
 								Report.NumAssets, FText::AsNumber(FMath::RoundToFloat(float(Report.Seconds) * 100.f) / 100.f));
 							return bDeepScan ? FText::Format(Tr(TEXT("{0} · deep scan included"), TEXT("{0} · 含深度检查")), Checked) : Checked;
 						})
@@ -1391,7 +1391,7 @@ void SAssetDoctorPanel::Scan(const TArray<FString>& InFolders, const TArray<FAss
 		Lines.Add(Report.bProfileUnreadable
 			? FText::Format(Tr(TEXT("{0} is not valid JSON, so it was not used: this scan ran on the built-in defaults. Fix the file or restore the defaults."),
 				TEXT("{0} 不是合法的 JSON，没有生效：这次按插件内置默认检查。请改好文件或恢复默认。")), FText::FromString(FPaths::GetCleanFilename(Report.ProfileFile)))
-			: FText::Format(Tr(TEXT("{0} has {1} problem(s). The rest of it applies:"),
+			: FText::Format(Tr(TEXT("{0} has {1} {1}|plural(one=problem,other=problems). The rest of it applies:"),
 				TEXT("{0} 里有 {1} 处读不懂。其余部分照常生效：")), FText::FromString(FPaths::GetCleanFilename(Report.ProfileFile)), Report.ProfileProblems.Num()));
 		for (int32 Index = 0; Index < Report.ProfileProblems.Num() && Index < MaxListed; ++Index)
 		{
@@ -1420,7 +1420,7 @@ void SAssetDoctorPanel::Scan(const TArray<FString>& InFolders, const TArray<FAss
 	}
 	else if (Report.NumRedirectors > 0 && RedirectorFolders.Num() == 0 && ScopeFolders.Num() > 0)
 	{
-		ShowBanner(FText::Format(Tr(TEXT("{0} leftover redirectors in the scanned folders."), TEXT("范围内有 {0} 个残留的重定向器。")), Report.NumRedirectors), EAssetDoctorBannerKind::Warning);
+		ShowBanner(FText::Format(Tr(TEXT("{0} leftover {0}|plural(one=redirector,other=redirectors) in the scanned folders."), TEXT("范围内有 {0} 个残留的重定向器。")), Report.NumRedirectors), EAssetDoctorBannerKind::Warning);
 		RedirectorFolders = ScopeFolders;
 	}
 
@@ -1663,7 +1663,7 @@ FString SAssetDoctorPanel::GetScopeLabel() const
 	FString Label = FString::Join(ScopeFolders, TEXT(", "));
 	if (ScopeAssets.Num() > 0)
 	{
-		const FString Picked = FText::Format(Tr(TEXT("{0} selected assets"), TEXT("{0} 个选中的资产")), ScopeAssets.Num()).ToString();
+		const FString Picked = FText::Format(Tr(TEXT("{0} selected {0}|plural(one=asset,other=assets)"), TEXT("{0} 个选中的资产")), ScopeAssets.Num()).ToString();
 		Label = Label.IsEmpty() ? Picked : Label + TEXT(" + ") + Picked;
 	}
 	return Label;
@@ -1783,11 +1783,11 @@ FReply SAssetDoctorPanel::OnFix()
 	if (Renames.Num() > 0)
 	{
 		Lines.Add(NumRenamed == Renames.Num()
-			? FText::Format(Tr(TEXT("Renamed {0} assets."), TEXT("已重命名 {0} 个资产。")), NumRenamed)
-			: FText::Format(Tr(TEXT("Renamed {0} of {1} assets; see the Message Log for the ones that failed."), TEXT("已重命名 {0} / {1} 个资产，失败的见消息日志。")), NumRenamed, Renames.Num()));
+			? FText::Format(Tr(TEXT("Renamed {0} {0}|plural(one=asset,other=assets)."), TEXT("已重命名 {0} 个资产。")), NumRenamed)
+			: FText::Format(Tr(TEXT("Renamed {0} of {1} {1}|plural(one=asset,other=assets); see the Message Log for the ones that failed."), TEXT("已重命名 {0} / {1} 个资产，失败的见消息日志。")), NumRenamed, Renames.Num()));
 		if (bAutoRedirectors)
 		{
-			Lines.Add(FText::Format(Tr(TEXT("Fixed up {0} redirectors."), TEXT("清理了 {0} 个重定向器。")), FAssetDoctorScanner::FixUpRedirectors(Folders)));
+			Lines.Add(FText::Format(Tr(TEXT("Fixed up {0} {0}|plural(one=redirector,other=redirectors)."), TEXT("清理了 {0} 个重定向器。")), FAssetDoctorScanner::FixUpRedirectors(Folders)));
 		}
 		else if (NumRenamed > 0)
 		{
@@ -1796,15 +1796,15 @@ FReply SAssetDoctorPanel::OnFix()
 	}
 	if (NumChanged > 0)
 	{
-		Lines.Add(FText::Format(Tr(TEXT("Changed the settings of {0} assets and saved them."), TEXT("修改并保存了 {0} 个资产的设置。")), NumChanged));
+		Lines.Add(FText::Format(Tr(TEXT("Changed the settings of {0} {0}|plural(one=asset and saved it,other=assets and saved them)."), TEXT("修改并保存了 {0} 个资产的设置。")), NumChanged));
 	}
 	if (NumUnsaved > 0)
 	{
-		Lines.Add(FText::Format(Tr(TEXT("{0} assets were changed but not saved: check them out, then save."), TEXT("{0} 个资产改了但没保存：先签出，再保存。")), NumUnsaved));
+		Lines.Add(FText::Format(Tr(TEXT("{0} {0}|plural(one=asset was changed but not saved: check it out,other=assets were changed but not saved: check them out), then save."), TEXT("{0} 个资产改了但没保存：先签出，再保存。")), NumUnsaved));
 	}
 	if (NumFoldersDeleted > 0)
 	{
-		Lines.Add(FText::Format(Tr(TEXT("Deleted {0} empty folders."), TEXT("删除了 {0} 个空文件夹。")), NumFoldersDeleted));
+		Lines.Add(FText::Format(Tr(TEXT("Deleted {0} empty {0}|plural(one=folder,other=folders)."), TEXT("删除了 {0} 个空文件夹。")), NumFoldersDeleted));
 	}
 	// Anything short of "all done" is a warning: some renames failed, some changes are unsaved, or nothing happened.
 	const bool bAllWent = Lines.Num() > 0 && NumRenamed == Renames.Num() && NumUnsaved == 0;
@@ -1858,11 +1858,11 @@ FReply SAssetDoctorPanel::OnUndoRenames()
 	Rescan();
 	if (NumRestored == Back.Num())
 	{
-		ShowBanner(FText::Format(Tr(TEXT("{0} assets have their old names back."), TEXT("已把 {0} 个资产改回原名。")), NumRestored), EAssetDoctorBannerKind::Success);
+		ShowBanner(FText::Format(Tr(TEXT("{0} {0}|plural(one=asset has its old name,other=assets have their old names) back."), TEXT("已把 {0} 个资产改回原名。")), NumRestored), EAssetDoctorBannerKind::Success);
 	}
 	else
 	{
-		ShowBanner(FText::Format(Tr(TEXT("{0} of {1} assets have their old names back; see the Message Log for the rest."), TEXT("已把 {0} / {1} 个资产改回原名，其余见消息日志。")), NumRestored, Back.Num()),
+		ShowBanner(FText::Format(Tr(TEXT("{0} of {1} {1}|plural(one=asset has its old name,other=assets have their old names) back; see the Message Log for the rest."), TEXT("已把 {0} / {1} 个资产改回原名，其余见消息日志。")), NumRestored, Back.Num()),
 			EAssetDoctorBannerKind::Warning);
 	}
 	return FReply::Handled();
@@ -1884,7 +1884,7 @@ FReply SAssetDoctorPanel::OnApplyBulk()
 		}
 	}
 	RevalidateNames();
-	ShowBanner(FText::Format(Tr(TEXT("{0} new names changed. Nothing is renamed until you click Fix."), TEXT("改了 {0} 个新名字。点“修复”之前不会真的改名。")), NumChanged),
+	ShowBanner(FText::Format(Tr(TEXT("{0} new {0}|plural(one=name,other=names) changed. Nothing is renamed until you click Fix."), TEXT("改了 {0} 个新名字。点“修复”之前不会真的改名。")), NumChanged),
 		NumChanged > 0 ? EAssetDoctorBannerKind::Info : EAssetDoctorBannerKind::Warning);
 	RedirectorFolders.Reset();
 	return FReply::Handled();
@@ -1903,7 +1903,7 @@ FReply SAssetDoctorPanel::OnResetNames()
 FReply SAssetDoctorPanel::OnFixRedirectors()
 {
 	const int32 NumRedirectors = FAssetDoctorScanner::FixUpRedirectors(RedirectorFolders);
-	ShowBanner(FText::Format(Tr(TEXT("{0} redirectors fixed up."), TEXT("已处理 {0} 个重定向器。")), NumRedirectors), EAssetDoctorBannerKind::Success);
+	ShowBanner(FText::Format(Tr(TEXT("{0} {0}|plural(one=redirector,other=redirectors) fixed up."), TEXT("已处理 {0} 个重定向器。")), NumRedirectors), EAssetDoctorBannerKind::Success);
 	RedirectorFolders.Reset();
 	return FReply::Handled();
 }

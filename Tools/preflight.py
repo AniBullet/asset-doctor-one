@@ -182,7 +182,8 @@ def check_source_tree(uplugin):
         # Tr(English, Chinese): both languages must use the same {0} {1} placeholders, or one of them shows a hole.
         literal = r'TEXT\("((?:[^"\\]|\\.)*)"\)'
         for match in re.finditer(r"\bTr\(\s*" + literal + r"\s*,\s*" + literal + r"\s*\)", text):
-            if sorted(re.findall(r"\{\d\}", match.group(1))) != sorted(re.findall(r"\{\d\}", match.group(2))):
+            # The same arguments in both languages; one may name an argument twice (English plurals: "{0} {0}|plural(...)").
+            if set(re.findall(r"\{\d\}", match.group(1))) != set(re.findall(r"\{\d\}", match.group(2))):
                 fail(f"Tr(): the two languages use different placeholders: {relative}:{text.count(chr(10), 0, match.start()) + 1}")
         if "\t" not in text and path.suffix in (".h", ".cpp") and re.search(r"(?m)^ {4}\S", text):
             notes.append(f"indented with spaces, the rest uses tabs: {relative}")

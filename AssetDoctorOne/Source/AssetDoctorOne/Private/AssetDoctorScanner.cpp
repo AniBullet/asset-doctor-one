@@ -566,7 +566,7 @@ FAssetDoctorReport FAssetDoctorScanner::Scan(FAssetDoctorPlanner& Planner, const
 	for (int32 Index : FolderIssueIndices)
 	{
 		FAssetDoctorIssue& Issue = Report.Issues[Index];
-		Issue.Detail = FText::Format(Tr(TEXT("{0} assets affected"), TEXT("影响 {0} 个资产")), AssetsPerFolder.FindRef(Issue.FolderPath));
+		Issue.Detail = FText::Format(Tr(TEXT("{0} {0}|plural(one=asset,other=assets) affected"), TEXT("影响 {0} 个资产")), AssetsPerFolder.FindRef(Issue.FolderPath));
 	}
 
 	// ---- Scope-wide checks ----
@@ -920,10 +920,10 @@ FString FAssetDoctorScanner::ExportHtml(const FAssetDoctorReport& Report, const 
 		Html += FString::Printf(TEXT("<div class=\"%s\"><b>%d</b>%s</div>"), Class, Number, *EscapeHtml(Label.ToString()));
 	};
 	Html += TEXT("<div class=\"cards\">");
-	AddCard(TEXT(""), Report.NumAssets, Tr(TEXT("assets checked"), TEXT("已检查资产")));
-	AddCard(TEXT("e"), Counts[0], Tr(TEXT("errors"), TEXT("错误")));
-	AddCard(TEXT("w"), Counts[1], Tr(TEXT("warnings"), TEXT("警告")));
-	AddCard(TEXT("i"), Counts[2], Tr(TEXT("infos"), TEXT("提示")));
+	AddCard(TEXT(""), Report.NumAssets, Report.NumAssets == 1 ? Tr(TEXT("asset checked"), TEXT("已检查资产")) : Tr(TEXT("assets checked"), TEXT("已检查资产")));
+	AddCard(TEXT("e"), Counts[0], Counts[0] == 1 ? Tr(TEXT("error"), TEXT("错误")) : Tr(TEXT("errors"), TEXT("错误")));
+	AddCard(TEXT("w"), Counts[1], Counts[1] == 1 ? Tr(TEXT("warning"), TEXT("警告")) : Tr(TEXT("warnings"), TEXT("警告")));
+	AddCard(TEXT("i"), Counts[2], Counts[2] == 1 ? Tr(TEXT("info"), TEXT("提示")) : Tr(TEXT("infos"), TEXT("提示")));
 	AddCard(TEXT("g"), NumAutoFixable, Tr(TEXT("fixable in one click"), TEXT("可一键修复")));
 	Html += TEXT("</div>");
 
@@ -977,7 +977,8 @@ FString FAssetDoctorScanner::ExportHtml(const FAssetDoctorReport& Report, const 
 				? FString::Printf(TEXT("%s &rarr; <span class=\"fix\">%s</span>"), *EscapeHtml(Issue.Detail.ToString()), *EscapeHtml(Issue.FixLabel.ToString()))
 				: EscapeHtml(Issue.Detail.ToString());
 			Html += FString::Printf(TEXT("<tr><td>%s</td><td>%s</td><td>%s</td><td class=\"dim\">%s</td></tr>"),
-				*EscapeHtml(Name), *Suggestion, *EscapeHtml(Type), *EscapeHtml(Issue.FolderPath));
+				// A long folder breaks after a slash, not inside a name.
+				*EscapeHtml(Name), *Suggestion, *EscapeHtml(Type), *EscapeHtml(Issue.FolderPath).Replace(TEXT("/"), TEXT("/<wbr>")));
 		}
 		Html += TEXT("</table>");
 	}
