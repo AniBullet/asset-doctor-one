@@ -66,6 +66,7 @@ public:
 private:
 	/** The screenshot test (Tests/AssetDoctorUiShotTests.cpp) stands in for the folder and class pickers it cannot click. */
 	friend struct FRulesPageShotAccess;
+	friend struct FAssetDoctorGalleryAccess;
 
 	enum class EPane : uint8
 	{

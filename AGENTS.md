@@ -8,6 +8,7 @@
 - `docs/DEVELOPMENT.md` 开发循环、调试手段、查 bug 的顺序；`Dev.ps1` 是对应的脚本
 - `Tools/preflight.py` 发版预检（CI 也跑）
 - `Tools/smoke_test.py` 编辑器内端到端冒烟（`Dev.ps1 smoke`）：造错资产 → 扫描 → 修复 → 校验
+- `Dev.ps1 shot` 规则页离屏截图 + 合成鼠标键盘走一遍（UiShot / UiLive）；`Dev.ps1 gallery` 生成 Fab 商品图到 `docs/fab/gallery`，上架资料在 `docs/FAB_LISTING.md`
 - `docs/PLAN.md` 规划与架构，`docs/design/ui-v2.html` 界面交互原型，`docs/NAMING_RULES.md` 内置命名方案（Epic + Allar）及来源，`docs/design/profile.md` 检查配置设计
 
 ## 用它检查资产

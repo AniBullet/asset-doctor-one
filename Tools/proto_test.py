@@ -226,6 +226,15 @@ def run(page):
     check("no match says so", vis("#tableNone"))
     page.fill("#tableFilter", "")
     check("clearing the filter shows every row again", page.eval_on_selector_all("#prefixTable .nrow", "els => els.filter(e => e.style.display !== 'none').length") == total)
+    # A narrow window: long type names wrap, the boxes and the remove button stay inside the pane.
+    size = page.viewport_size or {"width": 1600, "height": 1000}
+    page.set_viewport_size({"width": 640, "height": size["height"]})
+    overflow = page.evaluate("""() => {
+        const pane = document.querySelector('#pane').getBoundingClientRect();
+        return [...document.querySelectorAll('#prefixTable button')].filter(b => b.getBoundingClientRect().right > pane.right + 1).length;
+    }""")
+    check("in a narrow window every remove button of the table stays inside the pane", overflow == 0, overflow)
+    page.set_viewport_size(size)
     page.select_option("#newPrefixType", "MyGameDataAsset")
     page.fill("#newPrefixValue", "DA_")
     page.click("#addPrefixBtn")

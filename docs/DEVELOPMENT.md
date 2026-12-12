@@ -8,7 +8,8 @@
 .\Dev.ps1 test                                   # 无界面跑插件的自动化测试，列出失败项
 .\Dev.ps1 scan -Folder /Game/Env -Deep           # 命令行检查，输出 JSON
 .\Dev.ps1 smoke                                  # 端到端冒烟：造几个命名错误的资产 → 扫描 → 一键修复 → 校验 → 清理
-.\Dev.ps1 shot                                   # 规则页中英文截图，离屏渲染到项目的 Saved\UiShot（不开窗口）
+.\Dev.ps1 shot                                   # 规则页中英文截图 + 真实输入走一遍，离屏渲染到项目的 Saved\UiShot（不开窗口）
+.\Dev.ps1 gallery -Project D:\Blank\Blank.uproject   # Fab 商品图（1920x1080）到 docs\fab\gallery，用空项目
 .\Dev.ps1 open                                   # 开编辑器并打开插件的详细日志
 .\Dev.ps1 log                                    # 打印上次编辑器日志里和插件有关的行
 .\Dev.ps1 core                                   # 纯 C++ 核心测试（要 bash：Git for Windows 或 WSL）
@@ -42,7 +43,21 @@
 - 背景应是编辑器面板色 `#242424`，日志里有 `[uishot] background` 一行；颜色发白或发黑说明伽马算了两次，见文件里 `FWidgetRenderer` 那段注释。
 - 文件夹和类选择器是弹窗，点不到：测试通过友元 `FRulesPageShotAccess` 直接做它们选完后做的事。
 - 测试会改、会删项目的 `Config/AssetDoctorOne/Profile.json`，结束时原样放回。`Dev.ps1 test`（`-nullrhi`）里它跳过自己。
-- 离屏渲染画不出的：勾选框的对勾（已勾的画成实心蓝块）、悬停和按下状态、弹出菜单相对按钮的位置（菜单是单独画的）、输入框填错时弹出的错误说明（红色标记画得出来，测试另查 `HasError()` 在回车后仍为真）。这些还得在真编辑器里看。
+- UiShot 画不出的（勾选框的对勾、悬停、弹出菜单、填错时的错误说明）由下面的 UiLive 管。
+
+### 真实输入（`AssetDoctorOne.UiLive`）
+
+`Dev.ps1 shot` 同时跑 `Private/Tests/AssetDoctorUiLiveTests.cpp`：把规则页放进一个真的 `SWindow`，用 `FSlateApplication::ProcessMouseMoveEvent` / `ProcessMouseButtonDownEvent` / `ProcessKeyCharEvent` 等合成鼠标键盘事件去点、去打字，用 `TakeScreenshot` 读窗口像素，截图 `live_*`。查的是：对勾画出来了、左栏悬停变亮、严重级别菜单弹出并选中后写进文件、自定义值填错回车后仍标红且不保存、“添加文件夹 / 添加类型”两个真弹窗能搜能选（类型里没有光照贴图和工厂类）、窄窗口里前缀表筛选时焦点留在搜索框且每行的“×”不出界。
+
+- 只在 `-RenderOffscreen` 下跑：那时 Windows 上用的是 Null 平台应用，窗口是虚拟的，合成输入动不了真鼠标，也不抢屏幕。直接开着的编辑器里它跳过自己。
+- 每步之后等几帧且至少 0.4 秒：离屏帧很快，搜索框要停顿一下才把文字交出去。
+- 填错值弹出的错误说明也是一个子窗口，找菜单时跳过它。
+- 测试用的编辑器开始时没加载 Content Browser（真编辑器早就加载了），测试先加载它；否则文件夹选择器第一次打开时加载模块，会把刚弹出的菜单关掉。
+- 点击前先把光标移到按钮上停一下（像手那样），刚被重建掉的按钮不会吞掉下一次点击。
+
+## 商品图（`Dev.ps1 gallery`）
+
+用一个空项目跑：`Tools/gallery_content.py` 在 `/Game/Demo` 造一批典型错误（它只删自己造的 `/Game/Demo`，项目自己有这个文件夹就停下），导出 HTML 报告和 JSON 开头；再跑一次命令行，记下它真实打印的内容；然后 `AssetDoctorOne.Gallery`（`Private/Tests/AssetDoctorGalleryTests.cpp`）把面板离屏画出来：扫描结果、修复后、规则页、自定义前缀表；最后 `Tools/make_gallery.py` 用浏览器把它们排成 1920×1080 的 JPEG，放进 `docs/fab/gallery/`，并检查 Fab 的限制（每张 < 3 MB，合计 < 25 MB）。图里的文字是英文。
 
 ## 调试手段
 

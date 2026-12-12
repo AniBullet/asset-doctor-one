@@ -1,95 +1,134 @@
-# Fab 上架文案（草稿）
+# Fab 上架资料
 
-上架时直接复制。带【待补】的要等本地编过、截到图之后再填。Fab 的商品页以英文为主，中文放在描述后半段。
+上架时照着填。Fab 的规格（2026-12 查阅）在下面的“Fab 规格”一节，带出处；图在 `docs/fab/gallery/`，由 `.\Dev.ps1 gallery` 重新生成。
 
 ## 基本信息
 
-| 字段 | 内容 |
+| 字段 | 填什么 |
 |:---|:---|
-| 名称 | AssetDoctorOne |
-| 类别 | Tools & Plugins > Engine Tools（代码插件） |
-| 价格 | 免费 |
-| 支持引擎 | 5.1 – 5.9【以本地实际编过的版本为准】 |
-| 平台 | Win64（Editor）。Mac / Linux 没验证过就不勾 |
-| 模块 | AssetDoctorOne（Editor） |
-| 网络 / 第三方 | 不联网，不含第三方库 |
-| 文档链接 | https://github.com/AniBullet/asset-doctor-one |
+| 标题 | `Asset Doctor One`（16 个字符，Fab 建议 30 以内） |
+| 类别 | Tools & Plugins → Engine Tools |
+| 许可 | Standard，免费（Personal、Professional 两档都设 Free） |
+| 分发方式 | Engine Plugin（代码插件） |
+| 引擎版本 | 先选 5.7、5.8、5.9（Fab 默认只编最新三个大版本）；5.1、5.3–5.6 本地也编过，要上就在提交后找 Fab 支持开 |
+| 开发平台 | Windows |
+| 目标平台 | Win64（插件只有 Editor 模块，不进游戏包） |
+| 第三方软件 | 无 |
+| 文档链接 | https://github.com/AniBullet/asset-doctor-one#english |
+| 标签 | `naming convention` `asset validation` `linter` `batch rename` `editor tool` `pipeline` `content browser` `automation` |
 
-## 一句话（短描述）
+## 短描述（Short Description）
 
-Check your project's assets against naming and setup conventions, and fix what can be fixed in one click.
+Find assets that break your naming and setup conventions, preview every new name, and fix them in one click.
 
-给项目资产做规范体检，能自动修的一键修好。
+## 长描述（Long Description）
 
-## 描述（英文）
+参考 Language One 的格式：每节一个小标题（中英同一行），每条一句话，先英文后中文。不用 emoji。
 
-AssetDoctorOne is a health check for your Content folder. Right-click any folder, and within a second you see every asset that breaks your conventions, grouped by rule, with a one-line reason for each rule.
+```
+Asset Doctor One | 资产医生
+A health check for your Content folder: right-click a folder, see every asset that breaks your conventions, and fix them in one go.
+给项目资产做体检：右键文件夹，查出不合规范的资产，勾选后一键修复。
 
-**See the fix before you apply it.** Every naming issue is shown as `old name → new name` with the changed characters highlighted. Edit a suggestion in place, find and replace across many, untick what you want to keep, then press Fix. Redirectors left behind are cleaned up for you, and Undo Renames puts the old names back if you change your mind.
+One Right-Click Scan | 右键一扫
+• Content Browser → right-click → Check with Asset Doctor. Results are grouped by rule, each with a one-line reason.
+• Reads the Asset Registry only: a scan of thousands of assets takes about a second and loads nothing.
+• 内容浏览器右键即查，按规则分组，每条写明原因；只读资产注册表，不加载资产。
 
-**What it checks**
+See the Fix Before You Apply It | 先看结果再修
+• Every naming issue shows old name → new name, with the changed characters highlighted.
+• Edit a suggestion in place, find and replace across many, untick what you want to keep, then press Fix.
+• Redirectors left behind are cleaned up; Undo Renames puts the old names back.
+• 每行显示“旧名 → 新名”并高亮改动；可直接改、可批量替换，修完自动清理重定向器，可一键撤销。
 
-- Naming: type prefix / suffix (Blueprints refined by parent class), capitalized words, separators, non-English characters
-- Folders: illegal characters, casing, disallowed names, empty folders (one-click delete)
-- Location: paths that are too long, assets in the content root, levels outside the maps folder
-- Textures: size not a power of two, too large, normal map compression, sRGB on data textures (the last three with a one-click fix)
-- Meshes: dense meshes without LODs or Nanite
-- Optional deep scan: Blueprint compile state, loose nodes, oversized functions, missing descriptions; lightmap UVs; sound sample rates
+What It Checks | 检查什么
+• Naming: type prefix / suffix (Blueprints by parent class), capitalized words, separators, non-English characters
+• Folders & paths: illegal characters, casing, disallowed names, empty folders, paths too long, assets in the root, levels outside Maps
+• Textures: not a power of two, too large, normal map compression, sRGB on data textures (one-click fix)
+• Meshes: dense meshes without LODs or Nanite
+• Deep scan (optional): Blueprint compile state, loose nodes, oversized functions, lightmap UVs, sound sample rates
+• 命名、文件夹与路径、贴图尺寸与设置、网格 LOD；可选深度检查覆盖蓝图、光照 UV、音频采样率。
 
-**Built to be low effort**
+Your Rules, Shared With the Team | 规则随项目走
+• Naming defaults to Epic's recommended conventions; switch to Epic + Allar (Gamemakin) or edit your own prefix table.
+• Turn rules on or off, set severity, give a folder or asset type its own settings — all in the Rules page.
+• Saved as Config/AssetDoctorOne/Profile.json: commit it, review changes as a text diff, checked out automatically.
+• 默认 Epic 官方命名，可切 Allar 社区方案或自定义前缀表；规则页里开关、改级别、按文件夹 / 类型单独设置；存成项目里的 JSON 文件，团队共用。
 
-- Reads the Asset Registry only, so a default scan does not load assets
-- Issues without an automatic fix tell you how to fix them and open the asset from their row
-- Ignore a single finding, a whole asset or a folder; the list is shared with the team
-- A notice when a newly created or imported asset breaks the naming rules
-- The project's check profile is a plain JSON file in the project's Config folder, so the team shares one set and can review changes as a text diff
-- Defaults follow Epic's recommended naming conventions, filled in with the Gamemakin (Allar) style guide
+For CI and AI Agents | 给 CI 和 AI 用
+• Command line: -run=AssetDoctor /Game -Json -FailOn=warning, with a baseline so only new issues fail
+• Python / Blueprint API, JSON and HTML reports; MCP tools on UE 5.8+ when the engine's MCP plugin is on
+• Ships a short agent skill: check, fix, and derive a profile from the project's existing names
+• 命令行（可带基线只拦新增问题）、Python / 蓝图接口、JSON / HTML 报告，UE 5.8+ 提供 MCP 工具，附带给 agent 的 skill。
 
-**For CI and AI agents**
+English & Chinese UI | 中英双语界面
+• Follows the editor language. 跟随编辑器语言。
 
-- Command line: `-run=AssetDoctor /Game -Json -FailOn=warning`, with an optional baseline so only new issues fail
-- Python / Blueprint API and a JSON report
-- A short skill for AI agents ships with the plugin: check, fix, and write or derive a check profile
+Note | 说明
+• Commit to source control before a large batch rename. 批量改名前请先提交版本控制。
+• This plugin is AI-assisted. Source code: MIT License on GitHub. 插件使用 AI 辅助编写，源码以 MIT 许可在 GitHub 公开。
+```
 
-UI in English and Chinese, following the editor language. This plugin is AI-assisted.
+## 技术信息（Technical Details，填到每个格式的 Additional information）
 
-## 描述（中文）
+```
+Features:
+- Scan folders or assets against naming, folder, path, texture and mesh conventions
+- Preview and batch-fix names (old → new, highlighted), fix texture settings, delete empty folders
+- Rules page: per-rule on/off and severity, per-folder / per-type overrides, custom prefix table
+- Command line (-run=AssetDoctor), Python / Blueprint API, JSON and HTML reports, MCP tools (UE 5.8+)
 
-AssetDoctorOne 给项目的 Content 目录做体检。右键任意文件夹，一秒内看到所有不合规范的资产，按规则归组，每条规则旁边写着为什么。
+Code Modules:
+- AssetDoctorOne (Editor)
 
-**先看结果再修。** 命名问题每行显示 `旧名 → 新名`，高亮改动的字符。新名可以直接改、可以批量查找替换，不想改的取消勾选，然后点修复。改名留下的重定向器自动清理，改错了可以一键撤销改名。
+Number of Blueprints: 0
+Number of C++ Classes: 3 UObject classes (Blueprint / Python library, commandlet, editor preferences) plus Slate widgets
+Network Replicated: No
+Supported Development Platforms: Windows
+Supported Target Build Platforms: Win64 (editor only, nothing is packaged into the game)
+Documentation: https://github.com/AniBullet/asset-doctor-one#english
+Example Project: Not needed. Tools/gallery_content.py creates a sample folder with typical mistakes.
+Important / Additional Notes:
+- A default scan reads the Asset Registry only and loads no assets; the optional deep scan loads them.
+- Commit to source control before a large batch rename.
+- AI-assisted. MIT License source on GitHub.
+```
 
-检查范围：命名（类型前后缀、大小写、分隔符、非英文字符）、文件夹、路径位置、贴图尺寸与设置、高面数网格 LOD；可选的深度检查覆盖蓝图、光照 UV、音频采样率。
+## 图（gallery）
 
-默认只读资产注册表，不加载资产。检查配置是项目 Config 下的一个 JSON 文本文件，随项目入库、能看 diff。支持命令行（可带基线，只拦新增问题）、Python / 蓝图接口和 JSON 报告，方便 CI 和 AI Agent 调用。
+`docs/fab/gallery/`，全部 1920×1080 JPEG，每张不到 3 MB，合计不到 25 MB（`.\Dev.ps1 gallery` 结尾会检查）。第一张是封面，Fab 用它生成缩略图。
 
-## 技术信息（Technical Details）
+| 文件 | 内容 |
+|:---|:---|
+| `01_cover.jpg` | 名字、一句话、扫描结果实拍 |
+| `02_results.jpg` | 扫描结果：按规则分组、`旧名 → 新名` 高亮 |
+| `03_fixed.jpg` | 修复后：结果条，剩下的手动问题带“怎么修” |
+| `04_rules.jpg` | 规则页：规范列表、开关、严重级别、单独设置 |
+| `05_naming.jpg` | 规则页：命名方案与自定义前缀表 |
+| `06_report.jpg` | HTML 报告 |
+| `07_cli.jpg` | 命令行与 JSON 输出（CI / AI agent） |
 
-- Code Modules: AssetDoctorOne (Editor)
-- Number of Blueprints: 0
-- Number of C++ Classes:【待补，编过后数一下】
-- Network Replicated: No
-- Supported Development Platforms: Win64
-- Supported Target Build Platforms: 不适用（仅编辑器）
-- Documentation: GitHub README
-- Important Notes: 批量改名前请先提交版本控制
+## Fab 规格（2026-12 查阅）
 
-## 标签
+| 项 | 要求 | 出处 |
+|:---|:---|:---|
+| 图 | 至少 1920×1080，JPEG / PNG，每张 < 3 MB，所有 2D 图合计 < 25 MB | [Fab 技术要求](https://dev.epicgames.com/documentation/en-us/fab/asset-file-format-and-structure-requirements-in-fab) |
+| 视频（可选） | 1920×1080，≤ 300 MB，MP4 / MOV / WEBM | 同上 |
+| 缩略图 | Fab 从第一张图（或视频第一帧）生成 | [发布商品](https://dev.epicgames.com/documentation/en-us/fab/publishing-assets-for-sale-or-free-download-in-fab) |
+| 标题 | 准确简短，建议 30 字符以内 | 同上 |
+| 压缩包 | 一个 zip 一个插件，不加密；含 `.uplugin`、`Source/`、`Content/`、`Config/`，至少一个代码模块；不含 `Binaries/`、`Intermediate/` | [技术要求](https://dev.epicgames.com/documentation/en-us/fab/asset-file-format-and-structure-requirements-in-fab)、[编译排错](https://support.fab.com/s/article/Fab-Plugin-Compilation-Troubleshooting?language=en_US) |
+| 每个引擎版本 | 各传一个 zip，Fab 自己编；编不过退回草稿并附日志 | [发布商品](https://dev.epicgames.com/documentation/en-us/fab/publishing-assets-for-sale-or-free-download-in-fab) |
+| 引擎范围 | 默认编最新三个大版本，更老的要申请；已上架的版本不能改，只能加 | [编译环境](https://support.fab.com/s/article/Fab-Plugin-Compilation-Environment?language=en_US)、[Fab 更新说明](https://forums.unrealengine.com/t/fab-release-notes/2106369/15) |
+| 模块平台 | 每个模块写 `PlatformAllowList` / `PlatformDenyList` | [编译环境](https://support.fab.com/s/article/Fab-Plugin-Compilation-Environment?language=en_US) |
+| 大小与命名 | 解压前 ≤ 15 GB；文件和目录名只用英文字母数字 | [技术要求](https://dev.epicgames.com/documentation/en-us/fab/asset-file-format-and-structure-requirements-in-fab) |
+| 文档 | 必须有：免费、英文，网页 / txt / pdf / 视频都行 | 同上 |
+| 许可与价格 | Standard（可免费）或 CC-BY（仅免费）；Standard 的 Personal / Professional 两档都要设 | [许可与定价](https://dev.epicgames.com/documentation/en-us/fab/licenses-and-pricing-in-fab) |
 
-`naming convention` `linter` `asset validation` `rename` `editor tool` `pipeline` `quality` `batch`
-
-## 截图清单【待补】
-
-1. 主面板：一次扫描的结果，能看到分组、`旧名 → 新名` 和高亮
-2. 修复后：结果条 + 剩下的手动问题和“怎么修”一行
-3. 内容浏览器右键菜单入口
-4. 检查配置（规则页或 Profile.json）
-5. 命令行 / JSON 输出
-
-可先用 `docs/design/ui-v2.html` 原型对照构图，正式截图必须来自真实编辑器。
+文件数量 Fab 没有公开上限，只限总大小。`.uplugin` 的 `MarketplaceURL` 上架后由 Fab 回填（Fab 安装的插件里是 `com.epicgames.launcher://ue/Fab/product/<id>`），首发时留空；文档里没有 `FabURL` 字段，论坛有人说审核会要，审核提了再加。
 
 ## 提交前
 
-- `BuildAllEngines.ps1` 勾选的每个版本都过
-- `Package.ps1` 结尾预检通过
-- 支持版本、平台只勾实际验证过的
+- `.\BuildAllEngines.ps1` 全过
+- `.\Package.ps1` 结尾预检通过，`Packages/Release/` 里每个版本一个 zip
+- `.\Dev.ps1 gallery` 重新生成图，结尾的尺寸 / 大小检查通过
+- 只勾实际编过的引擎版本和平台

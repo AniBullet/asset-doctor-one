@@ -266,7 +266,7 @@ private:
 		{
 			FNotificationInfo Info(Misnamed.Num() == 1
 				? FText::Format(Tr(TEXT("Naming: {0}"), TEXT("命名建议：{0}")), FText::FromString(Example))
-				: FText::Format(Tr(TEXT("{0} new assets break the naming rules, e.g. {1}"), TEXT("{0} 个新资产命名不规范，如 {1}")), Misnamed.Num(), FText::FromString(Example)));
+				: FText::Format(Tr(TEXT("{0} new {0}|plural(one=asset breaks,other=assets break) the naming rules, e.g. {1}"), TEXT("{0} 个新资产命名不规范，如 {1}")), Misnamed.Num(), FText::FromString(Example)));
 			Info.ExpireDuration = 8.f;
 			Info.Image = Style.IsValid() ? Style->GetBrush("AssetDoctor.Glyph") : nullptr;
 			Info.HyperlinkText = Tr(TEXT("Review and fix"), TEXT("查看并修复"));

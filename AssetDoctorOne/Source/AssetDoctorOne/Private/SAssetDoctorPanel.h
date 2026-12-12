@@ -94,6 +94,8 @@ public:
 	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
 
 private:
+	/** The Fab gallery pictures (Tests/AssetDoctorGalleryTests.cpp) press Fix and open the rules page. */
+	friend struct FAssetDoctorGalleryAccess;
 	using FNodePtr = TSharedPtr<FAssetDoctorNode>;
 	using FItemPtr = TSharedPtr<FAssetDoctorItem>;
 

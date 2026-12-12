@@ -8,6 +8,8 @@
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "ClassViewerFilter.h"
+#include "Fonts/FontMeasure.h"
+#include "Rendering/SlateRenderer.h"
 #include "ClassViewerModule.h"
 #include "Components/ActorComponent.h"
 #include "Engine/DataAsset.h"
@@ -735,7 +737,7 @@ TSharedRef<SWidget> SAssetDoctorRulesPage::MakeNotices()
 	{
 		constexpr int32 MaxListed = 6;
 		TArray<FText> Lines;
-		Lines.Add(FText::Format(Tr(TEXT("{0} has {1} thing(s) the plugin cannot read. The rest applies. Saving from this page keeps them, except invalid values in a row you edit:"),
+		Lines.Add(FText::Format(Tr(TEXT("{0} has {1} {1}|plural(one=thing,other=things) the plugin cannot read. The rest applies. Saving from this page keeps them, except invalid values in a row you edit:"),
 			TEXT("{0} 里有 {1} 处读不懂，其余部分照常生效。从这页保存会保留它们，只有你改动的那一行里的无效值会换成页面上显示的值：")), FText::FromString(ProfileName), Loaded.Problems.Num()));
 		for (int32 Index = 0; Index < Loaded.Problems.Num() && Index < MaxListed; ++Index)
 		{
@@ -1124,7 +1126,9 @@ TSharedRef<SWidget> SAssetDoctorRulesPage::MakeParams(int32 Index, const AssetDo
 		return SNullWidget::NullWidget;
 	}
 	// A label column that takes the width of its longest label, then the controls: every row of the grid lines up.
-	const TSharedRef<SGridPanel> Grid = SNew(SGridPanel);
+	// The control column gets the width that is left, not the width its content asks for, so a long prefix table
+	// wraps its type names in a narrow pane instead of pushing its boxes out of it.
+	const TSharedRef<SGridPanel> Grid = SNew(SGridPanel).FillColumn(1, 1.f);
 	int32 Row = 0;
 	for (const AssetDoctor::FParam& Param : Standard.Params)
 	{
@@ -1192,7 +1196,7 @@ void SAssetDoctorRulesPage::AddParamRows(int32 Index, const AssetDoctor::FParam&
 	[
 		SNew(STextBlock).ColorAndOpacity(FSlateColor::UseSubduedForeground()).Text(Tr(Param.Title))
 	];
-	Grid.AddSlot(1, Row).VAlign(VAlign_Center).Padding(0.f, 2.f)[ Controls ];
+	Grid.AddSlot(1, Row).HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(0.f, 2.f)[ Controls ];
 	++Row;
 	if (bCustom && Kind == AssetDoctor::ECustomKind::Table)
 	{
@@ -1213,7 +1217,7 @@ TSharedRef<SWidget> SAssetDoctorRulesPage::MakeNameTable(int32 Index)
 	[
 		SNew(STextBlock)
 		.ColorAndOpacity(FSlateColor::UseSubduedForeground())
-		.Text(FText::Format(Tr(TEXT("Custom prefix table · {0} types"), TEXT("自定义前缀表 · {0} 个类型")), FText::AsNumber(Total)))
+		.Text(FText::Format(Tr(TEXT("Custom prefix table · {0} {0}|plural(one=type,other=types)"), TEXT("自定义前缀表 · {0} 个类型")), FText::AsNumber(Total)))
 	];
 	Summary->AddSlot().VAlign(VAlign_Center)
 	[
@@ -1268,82 +1272,110 @@ TSharedRef<SWidget> SAssetDoctorRulesPage::MakeNameTable(int32 Index)
 		})
 	];
 
-	// The label column takes the width of the longest label, then the prefix and suffix boxes and the "x".
-	// A row the filter leaves out is collapsed cell by cell; the grid gives a collapsed cell no room.
-	const TSharedRef<SGridPanel> Rows = SNew(SGridPanel);
-	const auto Cell = [Matches](int32 Row, const TSharedRef<SWidget>& Content) -> TSharedRef<SWidget>
+	// Each row: the type, then the prefix and suffix boxes and the "x". The type column is as wide as the longest type
+	// and no wider; in a narrow pane it shrinks and the name wraps, so the boxes and the "x" stay in view.
+	const FSlateFontInfo LabelFont = FCoreStyle::Get().GetWidgetStyle<FTextBlockStyle>("NormalText").Font;
+	const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+	TArray<FText> Labels;
+	float LabelWidth = 40.f;
+	for (std::size_t Row = 0; Row < Entry.NameTable.size(); ++Row)
 	{
-		return SNew(SBox).Visibility_Lambda([Matches, Row]() { return Matches(Row) ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[ Content ];
-	};
+		const AssetDoctor::FNameRow& Each = Entry.NameTable[Row];
+		FString Type = FromUtf8(AssetDoctor::SelectorLabel(Each.AssetClass));
+		// The same type twice with the same affixes is one class under two paths (UserDefinedStruct moved from Engine to
+		// CoreUObject): the module tells them apart.
+		for (std::size_t Other = 0; Other < Entry.NameTable.size(); ++Other)
+		{
+			const AssetDoctor::FNameRow& Twin = Entry.NameTable[Other];
+			if (Other != Row && Twin.AssetClass != Each.AssetClass && Twin.ParentClass == Each.ParentClass && Twin.Prefix == Each.Prefix
+				&& Twin.Suffix == Each.Suffix && AssetDoctor::SelectorLabel(Twin.AssetClass) == AssetDoctor::SelectorLabel(Each.AssetClass))
+			{
+				FString Module = FromUtf8(Each.AssetClass);
+				Module.RemoveFromStart(TEXT("/Script/"));
+				FString Package;
+				if (Module.Split(TEXT("."), &Package, nullptr))
+				{
+					Module = Package;
+				}
+				Type += FString::Printf(TEXT(" (%s)"), *Module);
+				break;
+			}
+		}
+		const FText Label = Each.ParentClass.empty() ? FText::FromString(Type)
+			: FText::Format(Tr(TEXT("{0}, parent {1}"), TEXT("{0}，父类 {1}")), FText::FromString(Type), FText::FromString(FromUtf8(AssetDoctor::SelectorLabel(Each.ParentClass))));
+		LabelWidth = FMath::Max(LabelWidth, float(Measure->Measure(Label, LabelFont).X) + 2.f);
+		Labels.Add(Label);
+	}
+	const TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
 	for (int32 Row = 0; Row < Total; ++Row)
 	{
-
 		const AssetDoctor::FNameRow& Each = Entry.NameTable[std::size_t(Row)];
 		const FString Class = FromUtf8(Each.AssetClass);
 		// Several Blueprint rows differ only by their parent class, so the label names it.
-		const FText Label = Each.ParentClass.empty() ? FText::FromString(FromUtf8(AssetDoctor::SelectorLabel(Each.AssetClass)))
-			: FText::Format(Tr(TEXT("{0}, parent {1}"), TEXT("{0}，父类 {1}")), FText::FromString(FromUtf8(AssetDoctor::SelectorLabel(Each.AssetClass))), FText::FromString(FromUtf8(AssetDoctor::SelectorLabel(Each.ParentClass))));
+		const FText& Label = Labels[Row];
 		const FString Tip = Each.ParentClass.empty() ? Class : Class + TEXT("\n") + FromUtf8(Each.ParentClass);
 		const FText Hint = Tr(TEXT("A prefix or a suffix is needed"), TEXT("前缀和后缀至少要有一个"));
-		// The prefix and the suffix may not both be empty: each box checks against what the other holds.
+		// The prefix and the suffix may not both be empty.
 		const std::string Suffix = Each.Suffix;
 		const std::string Prefix = Each.Prefix;
-		Rows->AddSlot(0, Row).VAlign(VAlign_Center).Padding(0.f, 2.f, 12.f, 2.f)
-		[
-			Cell(Row, SNew(STextBlock).Text(Label).ToolTipText(FText::FromString(Tip)))
-		];
-		Rows->AddSlot(1, Row).VAlign(VAlign_Center).Padding(0.f, 2.f, 8.f, 2.f)
-		[
-			Cell(Row, MakeValueBox(FromUtf8(Each.Prefix), Tr(TEXT("prefix"), TEXT("前缀")), 100,
-				[Suffix, Hint](const FString& Text) { return Text.IsEmpty() && Suffix.empty() ? Hint : FText::GetEmpty(); },
-				[this, Index, Row](const FString& Text)
-				{
-					const std::string Utf8 = ToUtf8(Text);
-					Edit([&](AssetDoctor::FProfile& Profile)
-					{
-						if (AssetDoctor::FEntry* Target = MutableEntryAt(Profile, Index))
-						{
-							if (std::size_t(Row) < Target->NameTable.size())
-							{
-								AssetDoctor::SetNameRow(*Target, std::size_t(Row), Utf8, Target->NameTable[std::size_t(Row)].Suffix);
-							}
-						}
-					});
-				}))
-		];
-		Rows->AddSlot(2, Row).VAlign(VAlign_Center).Padding(0.f, 2.f, 8.f, 2.f)
-		[
-			Cell(Row, MakeValueBox(FromUtf8(Each.Suffix), Tr(TEXT("suffix"), TEXT("后缀")), 100,
-				[Prefix, Hint](const FString& Text) { return Text.IsEmpty() && Prefix.empty() ? Hint : FText::GetEmpty(); },
-				[this, Index, Row](const FString& Text)
-				{
-					const std::string Utf8 = ToUtf8(Text);
-					Edit([&](AssetDoctor::FProfile& Profile)
-					{
-						if (AssetDoctor::FEntry* Target = MutableEntryAt(Profile, Index))
-						{
-							if (std::size_t(Row) < Target->NameTable.size())
-							{
-								AssetDoctor::SetNameRow(*Target, std::size_t(Row), Target->NameTable[std::size_t(Row)].Prefix, Utf8);
-							}
-						}
-					});
-				}))
-		];
-		Rows->AddSlot(3, Row).VAlign(VAlign_Center).Padding(0.f, 2.f)
-		[
-			Cell(Row, SNew(SButton)
-			.ButtonStyle(FAppStyle::Get(), "NoBorder")
-			.ContentPadding(FMargin(4.f, 0.f))
-			.ToolTipText(Tr(TEXT("Remove"), TEXT("移除")))
-			.OnClicked_Lambda([this, Index, Row]()
+		// Prefix and suffix: each box checks against what the other holds, then writes its half of the row.
+		const auto SetRow = [this, Index, Row](bool bPrefix, const FString& Text)
+		{
+			const std::string Utf8 = ToUtf8(Text);
+			Edit([&](AssetDoctor::FProfile& Profile)
 			{
-				Edit([&](AssetDoctor::FProfile& Profile) { if (AssetDoctor::FEntry* Target = MutableEntryAt(Profile, Index)) { AssetDoctor::RemoveNameRow(*Target, std::size_t(Row)); } });
-				return FReply::Handled();
-			})
+				if (AssetDoctor::FEntry* Target = MutableEntryAt(Profile, Index))
+				{
+					if (std::size_t(Row) < Target->NameTable.size())
+					{
+						const AssetDoctor::FNameRow& Old = Target->NameTable[std::size_t(Row)];
+						AssetDoctor::SetNameRow(*Target, std::size_t(Row), bPrefix ? Utf8 : Old.Prefix, bPrefix ? Old.Suffix : Utf8);
+					}
+				}
+			});
+		};
+		Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)
+		[
+			SNew(SBox)
+			.Visibility_Lambda([Matches, Row]() { return Matches(Row) ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
 			[
-				SNew(STextBlock).Text(FText::FromString(TEXT("×"))).ColorAndOpacity(FSlateColor::UseSubduedForeground())
-			])
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f).MaxWidth(LabelWidth).VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)
+				[
+					SNew(STextBlock)
+					.Text(Label)
+					.ToolTipText(FText::FromString(Tip))
+					.AutoWrapText(true)
+					.WrappingPolicy(ETextWrappingPolicy::AllowPerCharacterWrapping)
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
+				[
+					MakeValueBox(FromUtf8(Each.Prefix), Tr(TEXT("prefix"), TEXT("前缀")), 100,
+						[Suffix, Hint](const FString& Text) { return Text.IsEmpty() && Suffix.empty() ? Hint : FText::GetEmpty(); },
+						[SetRow](const FString& Text) { SetRow(true, Text); })
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
+				[
+					MakeValueBox(FromUtf8(Each.Suffix), Tr(TEXT("suffix"), TEXT("后缀")), 100,
+						[Prefix, Hint](const FString& Text) { return Text.IsEmpty() && Prefix.empty() ? Hint : FText::GetEmpty(); },
+						[SetRow](const FString& Text) { SetRow(false, Text); })
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[
+					SNew(SButton)
+					.ButtonStyle(FAppStyle::Get(), "NoBorder")
+					.ContentPadding(FMargin(4.f, 0.f))
+					.ToolTipText(Tr(TEXT("Remove"), TEXT("移除")))
+					.OnClicked_Lambda([this, Index, Row]()
+					{
+						Edit([&](AssetDoctor::FProfile& Profile) { if (AssetDoctor::FEntry* Target = MutableEntryAt(Profile, Index)) { AssetDoctor::RemoveNameRow(*Target, std::size_t(Row)); } });
+						return FReply::Handled();
+					})
+					[
+						SNew(STextBlock).Text(FText::FromString(TEXT("×"))).ColorAndOpacity(FSlateColor::UseSubduedForeground())
+					]
+				]
+			]
 		];
 	}
 	// A new row: the prefix first, then the type that gets it.

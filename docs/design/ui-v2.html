@@ -137,7 +137,9 @@
   .grid .pl { color:var(--dim); }
   .ctl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
   .grid select { min-width:160px; }
-  .ntable { display:grid; grid-template-columns:max-content 100px 100px 24px; gap:2px 6px; align-items:center; margin:0 0 4px; }
+  /* The type column is as wide as the longest type, and shrinks (wrapping the name) when the pane is narrower. */
+  .ntable { display:grid; grid-template-columns:minmax(0, max-content) 100px 100px 24px; gap:2px 6px; align-items:center; margin:0 0 4px; }
+  .ntable .trow { min-width:0; overflow-wrap:anywhere; }
   .ntable code { font:12px Consolas,Menlo,monospace; color:var(--dim); }
   .ntable input { width:100px; padding:1px 8px; }
   .ntable button { padding:0; }
