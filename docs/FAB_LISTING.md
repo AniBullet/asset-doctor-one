@@ -10,7 +10,7 @@
 | 类别 | Tools & Plugins → Engine Tools |
 | 许可 | Standard，免费（Personal、Professional 两档都设 Free） |
 | 分发方式 | Engine Plugin（代码插件） |
-| 引擎版本 | 先选 5.7、5.8、5.9（Fab 默认只编最新三个大版本）；5.1、5.3–5.6 本地也编过，要上就在提交后找 Fab 支持开 |
+| 引擎版本 | 5.1–5.9 全部在本地编译通过（零警告）。先选 5.7、5.8、5.9（Fab 默认只编最新三个大版本）；5.1–5.6 在提交后找 Fab 支持开 |
 | 开发平台 | Windows |
 | 目标平台 | Win64（插件只有 Editor 模块，不进游戏包） |
 | 第三方软件 | 无 |
@@ -96,17 +96,17 @@ Important / Additional Notes:
 
 ## 图（gallery）
 
-`docs/fab/gallery/`，全部 1920×1080 JPEG，每张不到 3 MB，合计不到 25 MB（`.\Dev.ps1 gallery` 结尾会检查）。第一张是封面，Fab 用它生成缩略图。
+`docs/fab/gallery/`，全部 1920×1080 PNG，每张不到 3 MB，合计不到 25 MB（`.\Dev.ps1 gallery` 结尾会检查）。第一张是封面，Fab 用它生成缩略图。每张只有一行标题；编辑器按 1.5 倍界面缩放画，原尺寸贴进图里，不缩放，所以字是清楚的。
 
 | 文件 | 内容 |
 |:---|:---|
-| `01_cover.jpg` | 名字、一句话、扫描结果实拍 |
-| `02_results.jpg` | 扫描结果：按规则分组、`旧名 → 新名` 高亮 |
-| `03_fixed.jpg` | 修复后：结果条，剩下的手动问题带“怎么修” |
-| `04_rules.jpg` | 规则页：规范列表、开关、严重级别、单独设置 |
-| `05_naming.jpg` | 规则页：命名方案与自定义前缀表 |
-| `06_report.jpg` | HTML 报告 |
-| `07_cli.jpg` | 命令行与 JSON 输出（CI / AI agent） |
+| `01_cover.png` | 名字、一句话、扫描结果实拍 |
+| `02_results.png` | 扫描结果：按规则分组、`旧名 → 新名` 高亮 |
+| `03_fixed.png` | 修复后：结果条，剩下的手动问题带“怎么修” |
+| `04_rules.png` | 规则页：规范列表、开关、严重级别、单独设置 |
+| `05_naming.png` | 规则页：命名方案与自定义前缀表 |
+| `06_report.png` | HTML 报告 |
+| `07_cli.png` | 命令行与 JSON 输出（CI / AI agent） |
 
 ## Fab 规格（2026-12 查阅）
 

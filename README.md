@@ -16,7 +16,7 @@ Unreal Engine Asset Convention Checker & Batch Fixer
 
 给项目资产做体检：右键文件夹，查出不合规范的命名、文件夹、路径和贴图尺寸，命名问题勾选后一键修复。
 
-![扫描结果](docs/fab/gallery/02_results.jpg)
+![扫描结果](docs/fab/gallery/02_results.png)
 
 <sub>编辑器实拍（`.\Dev.ps1 gallery` 生成）。更多图在 [docs/fab/gallery](docs/fab/gallery)。</sub>
 

@@ -309,7 +309,7 @@ namespace UiLiveLocal
 		void Shot(const FString& Name, const TSharedPtr<SWidget>& Widget = nullptr)
 		{
 			const TSharedPtr<SWidget> Target = Widget.IsValid() ? Widget : TSharedPtr<SWidget>(Window);
-			FIntVector Size;
+			FIntVector Size(0, 0, 0);
 			TArray<FColor> Data = Target.IsValid() ? Pixels(Target.ToSharedRef(), Size) : TArray<FColor>();
 			if (Data.Num() == 0)
 			{
@@ -330,7 +330,7 @@ namespace UiLiveLocal
 		/** The colour of one pixel of Widget as drawn, at a fraction of its size. */
 		FColor PixelAt(const TSharedRef<SWidget>& Widget, FVector2D Fraction)
 		{
-			FIntVector Size;
+			FIntVector Size(0, 0, 0);
 			const TArray<FColor> Data = Pixels(Widget, Size);
 			if (Data.Num() == 0)
 			{
@@ -395,7 +395,7 @@ namespace UiLiveLocal
 			}
 			// The box is the left part of the check box widget, a square as high as it.
 			const TSharedPtr<SWidget> Image = FirstOfType(Box.ToSharedRef(), FName(TEXT("SImage")));
-			FIntVector Size;
+			FIntVector Size(0, 0, 0);
 			const TArray<FColor> Data = L->Pixels(Image.IsValid() ? Image.ToSharedRef() : Box.ToSharedRef(), Size);
 			int32 Blue = 0;
 			for (const FColor& Pixel : Data)
@@ -567,7 +567,8 @@ namespace UiLiveLocal
 		// Naming in a narrow window: the custom table opened and filtered by typing, the filter box keeping the focus.
 		Add(TEXT("narrow"), [L]()
 		{
-			L->Window->Resize(FVector2D(640, 800));
+			// Narrower only, never taller: offscreen, 5.2 keeps the window's first back buffer height and crops the rest.
+			L->Window->Resize(FVector2D(640, 700));
 			L->Page->SelectStandard(TEXT("Naming"));
 		}, 6);
 		Add(TEXT("scheme: open"), [L]() { L->Click(L->LineOf(TEXT("方案"), ComboType), TEXT("naming scheme")); });
