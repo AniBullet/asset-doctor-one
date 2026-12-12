@@ -102,6 +102,9 @@ switch ($Command) {
         $Script = Join-Path $Root "Tools\smoke_test.py"
         $Lines = & (Get-EditorCmd) $Project "-run=pythonscript" "-script=$Script" "-unattended" "-nopause" "-nosplash" "-nullrhi" |
             Select-String -Pattern "\[smoke\]" | ForEach-Object { $_.Line }
+        # Newer editors (5.9) no longer echo Python's log lines to the console: read them from the log file then.
+        $Log = Join-Path $ProjectDir "Saved\Logs\$ProjectName.log"
+        if (-not $Lines -and (Test-Path $Log)) { $Lines = Select-String -Path $Log -Pattern "\[smoke\]" | ForEach-Object { $_.Line } }
         $Lines | ForEach-Object { Write-Host $_ -ForegroundColor $(if ($_ -match "FAIL") { "Red" } else { "Gray" }) }
         if (-not ($Lines -match "\[smoke\] PASSED")) { Stop-WithMessage "Smoke test did not pass. If there is no [smoke] output at all, run .\Dev.ps1 log." }
         Write-Host "Smoke test passed." -ForegroundColor Green
