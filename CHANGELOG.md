@@ -19,6 +19,8 @@
 - 面板里的规则页：左边列规范，右边开关规则、改严重级别和参数，给文件夹或资产类型单独设置；命名方案默认 Epic 官方，可切 Epic + 社区（Allar）或自定义前缀表（默认折叠、可筛选）；改动立即写进 `Profile.json`，填错的值标红不保存
 - HTML 报告也能从 Python / MCP 导出；指定的文件名要以 `.html` 结尾，且不覆盖别的文件
 
+---
+
 - Naming check and fix: type prefix / suffix, capitalized words, separators; every row previews `old name → new name`, with the changed characters highlighted, editable, with bulk find and replace, one-click rename and one-click undo
 - Folder and location checks: illegal characters, casing, disallowed names, long paths, assets in the content root, levels outside the maps folder
 - Texture size checks: not a power of two (the UI texture group is exempt); larger than the limit, fixed in one click by setting Maximum Texture Size, the source image is untouched
