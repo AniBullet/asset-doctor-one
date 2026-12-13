@@ -21,24 +21,16 @@ Unreal Engine Asset Convention Checker & Batch Fixer
 
 ### 功能
 
-**检查**
-
-- 命名、文件夹与位置
-- 贴图尺寸和设置、网格 LOD
-- 空文件夹、重定向器、失效引用
-- 深度扫描：蓝图、光照 UV、音频
-
-**修复**
-
-- 预览新名，一键改名，可撤销
-- 一键修贴图设置、清空文件夹和重定向器
-- HTML 报告、忽略列表
-
-**自动化**
-
-- 命令行、Python、蓝图、JSON
-- UE 5.8+ 支持 MCP
-- 附带 [agent skill](AssetDoctorOne/Skills/asset-doctor/SKILL.md)
+| 功能 | 说明 |
+|:---|:---|
+| 命名 | 前缀、后缀、大小写，一键改名可撤销 |
+| 文件夹 | 非法字符、路径过长、位置不对 |
+| 贴图 | 尺寸和设置检查，一键修复 |
+| 网格与清理 | 缺 LOD、空文件夹、重定向器、失效引用 |
+| 深度检查 | 蓝图、光照 UV、音频（可选） |
+| 收尾 | HTML 报告、忽略列表 |
+| 自动化 | 命令行、Python、蓝图、JSON |
+| AI Agent | MCP（UE 5.8+）、[skill](AssetDoctorOne/Skills/asset-doctor/SKILL.md) |
 
 ### 安装
 
@@ -62,24 +54,16 @@ Unreal Engine Asset Convention Checker & Batch Fixer
 
 ### Features
 
-**Checks**
-
-- Naming, folders and locations
-- Texture size and settings, mesh LODs
-- Empty folders, redirectors, broken references
-- Deep scan: Blueprints, lightmap UVs, audio
-
-**Fixes**
-
-- Preview, rename in one click, undo
-- Fix textures, empty folders and redirectors
-- HTML report, ignore list
-
-**Automation**
-
-- Command line, Python, Blueprint, JSON
-- MCP tools on UE 5.8+
-- Bundled [agent skill](AssetDoctorOne/Skills/asset-doctor/SKILL.md)
+| Feature | What it does |
+|:---|:---|
+| Naming | Prefix, suffix, casing; rename with undo |
+| Folders | Illegal characters, long paths, wrong location |
+| Textures | Size and setting checks, one-click fix |
+| Meshes & cleanup | Missing LODs, empty folders, redirectors, broken references |
+| Deep scan | Blueprints, lightmap UVs, audio (optional) |
+| Wrap-up | HTML report, ignore list |
+| Automation | Command line, Python, Blueprint, JSON |
+| AI agents | MCP (UE 5.8+), [skill](AssetDoctorOne/Skills/asset-doctor/SKILL.md) |
 
 ### Install
 

@@ -239,12 +239,19 @@ def check_readme(text):
         if line.startswith("### ") or line.startswith("**"):
             outline[language].append("###" if line.startswith("#") else "**")
             continue
-        entry = re.sub(r"^(- |> |\d+\. )", "", line)
-        entry = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", entry)  # a link counts as its text
-        entry = re.sub(r"`[^`]*`", "x", entry)  # a path or menu name counts as one word
-        size, limit = entry_size(entry, language), README_MAX_EN if language else README_MAX_ZH
-        if size > limit:
-            fail(f"README.md:{number}: line too long ({size} > {limit})")
+        cells = [line]
+        if line.startswith("|"):  # a table: every cell is capped, and both languages have the same rows
+            if set(line) <= set("|:- "):
+                continue
+            outline[language].append("|")
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+        for cell in cells:
+            entry = re.sub(r"^(- |> |\d+\. )", "", cell)
+            entry = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", entry)  # a link counts as its text
+            entry = re.sub(r"`[^`]*`", "x", entry)  # a path or menu name counts as one word
+            size, limit = entry_size(entry, language), README_MAX_EN if language else README_MAX_ZH
+            if size > limit:
+                fail(f"README.md:{number}: line too long ({size} > {limit})")
     if not outline[0] or outline[0] != outline[1]:
         fail("README.md: \"## 中文\" and \"## English\" need the same sections and groups")
 
