@@ -13,6 +13,7 @@
 # Nothing is scaled: a screenshot larger than its frame is cropped, never shrunk, so the editor's text stays sharp.
 
 import base64
+import importlib.util
 import html
 import sys
 from pathlib import Path
@@ -40,6 +41,21 @@ h1 em { font-style: normal; color: #3fb950; }
 .cover .head img { width: 96px; height: 96px; }
 pre { font: 26px/1.6 "Cascadia Mono", Consolas, monospace; color: #c9d1d9; background: #0d1117; height: 100%;
       padding: 36px 44px; white-space: pre; }
+.poster { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+          background: radial-gradient(circle at 18% 40%, #123322 0%, #161616 55%); }
+.poster .side { position: absolute; left: 120px; top: 0; bottom: 0; width: 760px; display: flex;
+                flex-direction: column; justify-content: center; }
+.poster .side img { width: 200px; height: 200px; margin-left: -12px; }
+.poster h1 { font-size: 84px; margin-top: 36px; letter-spacing: -1px; }
+.poster .en { font-size: 38px; line-height: 1.35; color: #d8d8d8; margin-top: 28px; }
+.poster .en em { font-style: normal; color: #3fb950; }
+.poster .zh { font-size: 34px; margin-top: 18px; }
+.poster .tags { display: flex; gap: 16px; margin-top: 56px; }
+.poster .tags span { font-size: 26px; padding: 8px 22px; border-radius: 22px; border: 1px solid #3fb950; color: #3fb950; }
+.poster .tags span + span { border-color: #4a4a4a; color: #b0b0b0; }
+.poster .shot { position: absolute; left: 980px; top: 170px; width: 1020px; height: 740px; overflow: hidden;
+                border-radius: 12px; border: 1px solid #3a3a3a; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }
+.poster .shot img { display: block; margin: -170px 0 0 0; }
 pre .p { color: #3fb950; } pre .n { color: #79c0ff; } pre .w { color: #d29922; } pre .e { color: #f85149; } pre .d { color: #8b949e; }
 """
 
@@ -76,7 +92,12 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("*.jpg"):
         old.unlink()
-    icon = ROOT / "AssetDoctorOne" / "Resources" / "Icon128.png"
+    # The cover needs the icon far larger than Icon128.png: draw it at size from the same geometry.
+    spec = importlib.util.spec_from_file_location("make_icon", ROOT / "Tools" / "make_icon.py")
+    make_icon = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(make_icon)
+    icon = raw / "icon200.png"
+    make_icon.write_png(icon, size=200, margin=8)
 
     with sync_playwright() as playwright:
         browser = None
@@ -100,9 +121,11 @@ def main():
             return '<img src="%s">' % data_url(raw / name)
 
         cards = {
-            "01_cover": page('<div class="cover"><div class="head"><img src="%s"><div><h1>Asset Doctor One</h1>'
-                             '<div class="zh">Check asset naming and setup, fix it in one click &nbsp;·&nbsp; 资产规范检查，一键修复</div></div></div>'
-                             '<div class="frame">%s</div></div>' % (data_url(icon), img("results.png"))),
+            "01_cover": page('<div class="poster"><div class="side"><img src="%s"><h1>Asset Doctor One</h1>'
+                             '<div class="en">Check asset naming and setup.<br><em>Fix it in one click.</em></div>'
+                             '<div class="zh">虚幻引擎资产规范检查，一键修复</div>'
+                             '<div class="tags"><span>UE 5.1 – 5.9</span><span>Editor plugin</span><span>CLI · CI · AI agents</span></div></div>'
+                             '<div class="shot">%s</div></div>' % (data_url(icon), img("results.png"))),
             "02_results": card("See every new name <em>before</em> renaming", "先看新名字，再改", img("results.png")),
             "03_fixed": card("Fix in one click, <em>undo</em> in one click", "一键修复，一键撤销", img("fixed.png")),
             "04_rules": card("Rules per folder and asset type", "按文件夹、按资产类型设置规则", img("rules.png")),
