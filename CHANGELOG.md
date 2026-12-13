@@ -17,7 +17,7 @@
 - UE 5.8+ 项目启用引擎自带的 MCP 插件时，扫描、修复、命名建议作为 MCP 工具出现，agent 直接可用；插件不替项目开启 MCP
 - 随插件带一个给 agent 的 skill（`Skills/asset-doctor`）：检查、修复、改检查配置三件事各一条命令，以及从项目现有命名推出检查配置的步骤；规范目录（`-ListStandards`）、校验检查配置（`-ValidateProfile`）、用另一份配置扫描（`-Profile=`）命令行、Python、MCP 都有
 - 面板里的规则页：左边列规范，右边开关规则、改严重级别和参数，给文件夹或资产类型单独设置；命名方案默认 Epic 官方，可切 Epic + 社区（Allar）或自定义前缀表（默认折叠、可筛选）；改动立即写进 `Profile.json`，填错的值标红不保存
-- HTML 报告也能从 Python / MCP 导出
+- HTML 报告也能从 Python / MCP 导出；指定的文件名要以 `.html` 结尾，且不覆盖别的文件
 
 - Naming check and fix: type prefix / suffix, capitalized words, separators; every row previews `old name → new name`, with the changed characters highlighted, editable, with bulk find and replace, one-click rename and one-click undo
 - Folder and location checks: illegal characters, casing, disallowed names, long paths, assets in the content root, levels outside the maps folder
@@ -34,4 +34,4 @@
 - On UE 5.8+ with the engine's MCP plugin enabled, scan, fix and name suggestions show up as MCP tools for agents; the plugin never turns MCP on itself
 - A short agent skill ships with the plugin (`Skills/asset-doctor`): check, fix and edit the check profile, one command each, plus the steps to derive a profile from a project's existing naming; the standards catalog (`-ListStandards`), profile validation (`-ValidateProfile`) and scanning with another profile (`-Profile=`) are in the command line, Python and MCP
 - A Rules page in the panel: standards on the left; on the right, rules on or off, severity, parameters, and overrides for a folder or asset type. Naming defaults to Epic's official conventions, with Epic + community (Allar) or a custom prefix table (folded by default, filterable) to choose from. Changes are written to `Profile.json` at once; a wrong value stays red and is not saved
-- The HTML report can be exported from Python and MCP too
+- The HTML report can be exported from Python and MCP too; a chosen file name must end in `.html`, and no other file is overwritten

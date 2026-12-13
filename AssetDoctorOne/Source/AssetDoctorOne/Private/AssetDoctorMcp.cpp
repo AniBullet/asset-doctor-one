@@ -304,7 +304,7 @@ void AssetDoctorMcp::Register()
 			{ TEXT("max_issues"), Property(TEXT("integer"), TEXT("Most issues to list; the summary still counts all of them. Default 200.")) },
 			{ TEXT("profile_file"), Property(TEXT("string"), TEXT("Check against this profile file instead of the project's own, to try a new convention before it goes live. A path; relative paths are taken from the project folder. An error, with the check result, when the file is missing or is not JSON.")) },
 			{ TEXT("html"), Property(TEXT("boolean"), TEXT("Also write a standalone HTML report for people (summary, issues by rule with why and how to fix) under Saved/AssetDoctorOne. The reply's htmlReport is its full path. Default false.")) },
-			{ TEXT("html_file"), Property(TEXT("string"), TEXT("Write the HTML report to this file instead (implies html). Relative paths are taken from the project folder.")) },
+			{ TEXT("html_file"), Property(TEXT("string"), TEXT("Write the HTML report to this file instead (implies html). Relative paths are taken from the project folder. Must end in .html or .htm; an existing file is replaced only if it is an earlier Asset Doctor report, otherwise nothing is written and htmlReport is empty.")) },
 		}, {}),
 		true, &Scan));
 
