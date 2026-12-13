@@ -987,6 +987,22 @@ FString FAssetDoctorScanner::ExportHtml(const FAssetDoctorReport& Report, const 
 	const FString FilePath = OutputFile.IsEmpty()
 		? FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("AssetDoctorOne") / FString::Printf(TEXT("Report_%s.html"), *FDateTime::Now().ToString(TEXT("%Y%m%d_%H%M%S"))))
 		: FPaths::ConvertRelativePathToFull(FPaths::ProjectDir(), OutputFile);
+
+	// A file that is there and cannot be read stays an empty text here: not ours, so it is kept.
+	FString ExistingText;
+	const bool bExists = IFileManager::Get().FileExists(*FilePath);
+	if (bExists)
+	{
+		FFileHelper::LoadFileToString(ExistingText, *FilePath);
+	}
+	const FCoreString Existing = ToCore(ExistingText);
+	const AssetDoctor::EReportTarget Target = AssetDoctor::CheckReportTarget<TCHAR>(ToCore(FilePath), bExists ? &Existing : nullptr);
+	if (Target != AssetDoctor::EReportTarget::Ok)
+	{
+		UE_LOG(LogAssetDoctor, Warning, TEXT("Asset Doctor: HTML report not written to %s: %s"), *FilePath,
+			Target == AssetDoctor::EReportTarget::NotHtml ? TEXT("the file name must end in .html or .htm") : TEXT("that file exists and is not an Asset Doctor report"));
+		return FString();
+	}
 	IFileManager::Get().MakeDirectory(*FPaths::GetPath(FilePath), true);
 	return FFileHelper::SaveStringToFile(Html, *FilePath, FFileHelper::EEncodingOptions::ForceUTF8) ? FilePath : FString();
 }

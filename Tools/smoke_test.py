@@ -281,6 +281,13 @@ def automation_checks(expect, library):
         expect(default_html.endswith(".html") and "AssetDoctorOne" in default_html and os.path.exists(default_html), "html: an empty path writes under Saved/AssetDoctorOne (got %s)" % default_html)
         expect(api.scan_to_html([ROOT], False, html_target, missing) == "", "html: an unusable profile file writes nothing")
         os.remove(default_html)
+        foreign = os.path.join(folder, "page.html")
+        with open(foreign, "w", encoding="utf-8") as handle:
+            handle.write("<!DOCTYPE html><title>mine</title>")
+        expect(api.scan_to_html([ROOT], False, foreign, "") == "" and api.scan_to_html([ROOT], False, trial, "") == "", "html: another page or a non-html file is not overwritten")
+        with open(foreign, encoding="utf-8") as handle:
+            expect(handle.read() == "<!DOCTYPE html><title>mine</title>", "html: the refused file is unchanged")
+        expect(api.scan_to_html([ROOT], False, html_target, "") != "", "html: an earlier report is replaced")
 
         # "Ignore" writes the project's own profile file, never the file a scan was given
         with open(trial, "rb") as handle:

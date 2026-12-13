@@ -1,8 +1,10 @@
 name: Release
 
-# 手动触发：按 .uplugin 的 VersionName 打包各引擎版本并发布 Release。
+# push main 时读取 .uplugin 的 VersionName；对应 tag 还不存在就打包并发布 Release，版本号没变则跳过。也可以手动触发。
 # 更新说明取自 CHANGELOG.md 的 "### vX.Y" 小节。发版前先在本地跑通 BuildAllEngines.ps1（见 docs/RELEASING.md）。
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -31,10 +33,11 @@ jobs:
           VER=$(python -c "import json; print(json.load(open('AssetDoctorOne/AssetDoctorOne.uplugin', encoding='utf-8-sig'))['VersionName'])")
           TAG="v$VER"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "release=false" >> "$GITHUB_OUTPUT"
 
           if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "::error::Tag $TAG 已存在，先在 .uplugin 里升版本号"
-            exit 1
+            echo "Tag $TAG already exists, skipping release"
+            exit 0
           fi
 
           awk -v head="### $TAG" '$0 == head || index($0, head " ") == 1 { found = 1; next } found && (/^### v/ || /^## /) { exit } found' CHANGELOG.md | tr -d '\r' > release-notes.md
@@ -42,12 +45,15 @@ jobs:
             echo "::error::CHANGELOG.md 里要先写 ### $TAG 的更新记录"
             exit 1
           fi
+          echo "release=true" >> "$GITHUB_OUTPUT"
 
       - name: Package for every engine version
+        if: steps.ver.outputs.release == 'true'
         shell: pwsh
         run: .\Package.ps1
 
       - name: Create GitHub Release
+        if: steps.ver.outputs.release == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

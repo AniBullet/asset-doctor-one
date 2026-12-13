@@ -62,6 +62,36 @@ namespace AssetDoctor
 		}
 	}
 
+	enum class EReportTarget
+	{
+		Ok,
+		NotHtml,    // the name does not end in .html or .htm
+		NotAReport, // a file is there and this plugin did not write it
+	};
+
+	/**
+	 * Whether the HTML report may be written to FilePath. Scripts and agents pick that path, and the scan tool is
+	 * announced as read-only, so it never replaces a file other than an earlier report.
+	 * Existing is the text of the file already there, null when there is none.
+	 */
+	template <class C>
+	EReportTarget CheckReportTarget(const std::basic_string<C>& FilePath, const std::basic_string<C>* Existing)
+	{
+		auto EndsWith = [&FilePath](const char* Extension)
+		{
+			const std::basic_string<C> Wanted(Extension, Extension + std::char_traits<char>::length(Extension));
+			return FilePath.size() > Wanted.size() && PathDetail::EqualsIgnoreCase(FilePath.substr(FilePath.size() - Wanted.size()), Wanted);
+		};
+		if (!EndsWith(".html") && !EndsWith(".htm"))
+		{
+			return EReportTarget::NotHtml;
+		}
+		// The start of every report, see ExportHtml.
+		static const char Header[] = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Asset Doctor Report</title>";
+		const std::basic_string<C> Ours(Header, Header + sizeof(Header) - 1);
+		return !Existing || Existing->compare(0, Ours.size(), Ours) == 0 ? EReportTarget::Ok : EReportTarget::NotAReport;
+	}
+
 	/**
 	 * Folders of a package path below the mount root: "/Game/Env/Rocks" -> Env, Rocks.
 	 * The root itself ("Game", a plugin name) is not the project's to rename, so it is left out.

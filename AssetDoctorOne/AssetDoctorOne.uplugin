@@ -22,5 +22,12 @@
 				"Linux"
 			]
 		}
+	],
+	"Plugins": [
+		{
+			"Name": "ModelContextProtocol",
+			"Enabled": false,
+			"Optional": true
+		}
 	]
 }

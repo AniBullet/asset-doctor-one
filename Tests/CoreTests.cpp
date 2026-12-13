@@ -187,6 +187,25 @@ static void PathCases()
 	Expect(Location(u"/Game", u"Arena", true, NoMaps) == LocationIssues{ ELocationIssue::TopLevelAsset }, "location: maps rule off, top-level rule applies to maps");
 }
 
+// A caller (an agent over MCP included) names the HTML report file: it may not destroy anything else.
+static void ReportFileCases()
+{
+	using namespace AssetDoctor;
+	const Str Ours = u"<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Asset Doctor Report</title><style>";
+	auto Check = [&](const Str& File, const Str* Existing) { return CheckReportTarget<char16_t>(File, Existing); };
+	const Str Empty;
+	const Str OtherPage = u"<!DOCTYPE html><html><head><title>My site</title>";
+
+	Expect(Check(u"D:/out/report.html", nullptr) == EReportTarget::Ok && Check(u"Saved/r.HTM", nullptr) == EReportTarget::Ok, "report: new .html / .htm file");
+	Expect(Check(u"D:/Game/Game.uproject", nullptr) == EReportTarget::NotHtml, "report: other extension, even when new");
+	Expect(Check(u"Config/AssetDoctorOne/Profile.json", &Ours) == EReportTarget::NotHtml, "report: extension wins over content");
+	Expect(Check(u"D:/out/report.html.bak", nullptr) == EReportTarget::NotHtml && Check(u"D:/out/html", nullptr) == EReportTarget::NotHtml
+		&& Check(u"D:/out/report.html ", nullptr) == EReportTarget::NotHtml && Check(u"", nullptr) == EReportTarget::NotHtml, "report: not really .html");
+	Expect(Check(u"D:/out/report.html", &Ours) == EReportTarget::Ok, "report: overwrites an earlier report");
+	Expect(Check(u"D:/web/index.html", &OtherPage) == EReportTarget::NotAReport && Check(u"D:/web/index.html", &Empty) == EReportTarget::NotAReport,
+		"report: keeps any other existing page");
+}
+
 static void TextureCases()
 {
 	using namespace AssetDoctor;
@@ -2394,6 +2413,7 @@ int main()
 	OptionCases();
 	ChangeCases();
 	PathCases();
+	ReportFileCases();
 	TextureCases();
 	DiffTests();
 	FuzzCases();

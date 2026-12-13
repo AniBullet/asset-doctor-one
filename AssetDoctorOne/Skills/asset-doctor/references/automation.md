@@ -73,6 +73,8 @@ api.fix_all(["/Game/Env"])                                          # 改名 + �
 
 MCP 的 `asset_doctor_scan` 加 `"html": true`（或 `"html_file": "路径"`）时，同一次扫描顺带写 HTML，返回的 JSON 多一个 `htmlReport`：文件完整路径，写不出时为 `""`。
 
+三条路径指定报告文件时规则相同：名字要以 `.html` / `.htm` 结尾；已有文件只在它是以前的 Asset Doctor 报告时覆盖，否则不写，原因在 `LogAssetDoctor` 里。
+
 ## 报告 JSON
 
 ```json

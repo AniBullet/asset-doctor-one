@@ -3,11 +3,25 @@
 1. 本地全引擎编译：`.\BuildAllEngines.ps1`（只编装了的版本，可传 `-Versions 5.4,5.7`）。有失败不发版。
 2. 自动化测试：`.\Dev.ps1 test`，或编辑器里 `工具 > Session Frontend > Automation` 勾 `AssetDoctorOne`。
 3. 改 `AssetDoctorOne/AssetDoctorOne.uplugin`：`VersionName` 升版本，整数 `Version` 加一。
-4. 在 `CHANGELOG.md` 顶部加 `### vX.Y` 小节（中英各一段）。
+4. 在 `CHANGELOG.md` 顶部加小节，格式固定（见下面“改动记录格式”）。
 5. 打包：`.\Package.ps1`（可传 `-Versions 5.7,5.8`）。产物在 `Packages/Release/`，结尾自动跑预检。
-6. 合到 main，在 GitHub Actions 手动运行 **Release**：同样打包 + 预检，并发布 GitHub Release。
+6. 合到 main：**Release** 工作流自动打包、预检并发布 GitHub Release。版本号对应的 tag 已存在时跳过，所以只有升了版本号才会发新版。CI 编不了引擎，第 1、2 步要在合并前做完。
 7. 界面有变化时重新生成商品图：`.\Dev.ps1 gallery -Project <空项目>`，结果在 `docs/fab/gallery/`。
 8. Fab：在商品的每个引擎版本下上传对应的 `NN_AssetDoctorOne_UE5.x.zip`。首次上架后把 Fab 链接填进 `.uplugin` 的 `MarketplaceURL`。商品页文案草稿在 [FAB_LISTING.md](FAB_LISTING.md)。
+
+## 改动记录格式
+
+发布说明原样取自这一节：标题是 `### vX.Y`，和 `.uplugin` 的 `VersionName` 一致；先中文后英文，中间一条分隔线。
+
+```markdown
+### vX.Y
+
+- 中文条目
+
+---
+
+- English entry
+```
 
 ## Fab 对代码插件压缩包的要求
 
