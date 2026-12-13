@@ -11,17 +11,33 @@
 
 ## 改动记录格式
 
-发布说明原样取自这一节：标题是 `### vX.Y`，和 `.uplugin` 的 `VersionName` 一致；先中文后英文，中间一条分隔线。
+发布说明原样取自这一节。分类照 [Keep a Changelog](https://keepachangelog.com/)。
 
 ```markdown
 ### vX.Y
 
-- 中文条目
+#### 新增
+- 贴图尺寸一键修复
+
+#### 优化
+- 扫描更快
+
+#### 修复
+- 改名后残留重定向器
 
 ---
 
-- English entry
+#### Added
+- One-click texture size fix
+
+#### Changed
+- Faster scan
+
+#### Fixed
+- Leftover redirectors after rename
 ```
+
+条数、字数、分类、空行由 `Tools/preflight.py` 检查（CI 同跑）。只写用户能感知的变化，不写原因和实现。
 
 ## Fab 对代码插件压缩包的要求
 
@@ -48,5 +64,6 @@
 - 源文件是合法 UTF-8、首行有一致的版权声明、路径长度和命名合规
 - 不用编译器也能查出的编译错误：`Printf` / `UE_LOG` 的格式串不是 `TEXT("...")` 字面量
 - 给 agent 的 skill（`Skills/asset-doctor/`）：入口 `SKILL.md` 有 `name` / `description`、不超过 60 行，参考文件都被它链到，文档里没有抄规则清单，文档里写到的命令行选项、Python 函数、MCP 工具在代码里都有
-- `CHANGELOG.md` 有当前版本的小节
+- `CHANGELOG.md` 有当前版本的小节，且符合“改动记录格式”
+- `README.md`：单行字数上限，中英结构一致
 - zip：顶层只有插件文件夹、四项必备齐全、带 `Skills/asset-doctor/SKILL.md`、`EngineVersion` 和文件名一致、版本号和源码一致
