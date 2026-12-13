@@ -124,7 +124,7 @@ def main():
             "01_cover": page('<div class="poster"><div class="side"><img src="%s"><h1>Asset Doctor One</h1>'
                              '<div class="en">Check asset naming and setup.<br><em>Fix it in one click.</em></div>'
                              '<div class="zh">虚幻引擎资产规范检查，一键修复</div>'
-                             '<div class="tags"><span>UE 5.1 – 5.9</span><span>Editor plugin</span><span>CLI · CI · AI agents</span></div></div>'
+                             '<div class="tags"><span>UE 5.1 – Latest</span><span>Editor plugin</span><span>CLI · CI · AI agents</span></div></div>'
                              '<div class="shot">%s</div></div>' % (data_url(icon), img("results.png"))),
             "02_results": card("See every new name <em>before</em> renaming", "先看新名字，再改", img("results.png")),
             "03_fixed": card("Fix in one click, <em>undo</em> in one click", "一键修复，一键撤销", img("fixed.png")),
