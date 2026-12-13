@@ -196,10 +196,114 @@ def check_source_tree(uplugin):
         path for path in sorted((ROOT / "docs").glob("*.md")) if re.search(r"(?m)^### v\d", path.read_text(encoding="utf-8"))]
     if not histories:
         fail("no release notes found: expected CHANGELOG.md or a \"### vX.Y\" history under docs/")
+    check_readme((ROOT / "README.md").read_text(encoding="utf-8"))
+    if changelog.is_file():
+        check_changelog(changelog.read_text(encoding="utf-8"))
     for path in histories:
         if not heading.search(path.read_text(encoding="utf-8")):
             fail(f"{path.relative_to(ROOT).as_posix()} has no \"### v{version}\" section")
     return descriptor
+
+
+# The changelog format: the release notes are these sections verbatim, so they have to stay short and scannable.
+CHANGE_HEADINGS = (("新增", "优化", "修复"), ("Added", "Changed", "Fixed"))  # per language, in this order
+CHANGE_MAX_ZH = 20     # characters; a Latin word or number counts as one
+CHANGE_MAX_EN = 10     # words
+CHANGE_MAX_GROUP = 6   # bullets before a category has to be split by **group**
+
+
+README_MAX_ZH = 30
+README_MAX_EN = 14
+
+
+def entry_size(text, english):
+    return len(text.split()) if english else len(re.findall(r"[A-Za-z0-9.+_-]+|\S", text))
+
+
+def check_readme(text):
+    """README stays short: every line of prose is capped, and both languages have the same outline."""
+    fenced, html, language, outline = False, False, None, ([], [])
+    for number, line in enumerate(text.replace("\r\n", "\n").split("\n"), 1):
+        if line.startswith("```"):
+            fenced = not fenced
+            continue
+        if line.startswith(("<div", "</div")):
+            html = line.startswith("<div")
+        if fenced or html or line.startswith(("<", "[", "!", "---")) or not line:
+            continue
+        if line.startswith("## "):
+            language = {"## 中文": 0, "## English": 1}.get(line)
+            continue
+        if language is None:
+            continue
+        if line.startswith("### ") or line.startswith("**"):
+            outline[language].append("###" if line.startswith("#") else "**")
+            continue
+        entry = re.sub(r"^(- |> |\d+\. )", "", line)
+        entry = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", entry)  # a link counts as its text
+        entry = re.sub(r"`[^`]*`", "x", entry)  # a path or menu name counts as one word
+        size, limit = entry_size(entry, language), README_MAX_EN if language else README_MAX_ZH
+        if size > limit:
+            fail(f"README.md:{number}: line too long ({size} > {limit})")
+    if not outline[0] or outline[0] != outline[1]:
+        fail("README.md: \"## 中文\" and \"## English\" need the same sections and groups")
+
+
+def check_changelog(text):
+    """Every "### vX.Y" section: Chinese, "---", English; fixed categories, short bullets, blank lines around blocks."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    version, language, found, last, bullets = None, 0, [[], []], -1, 0
+
+    def close():
+        if version is None:
+            return
+        if language != 1:
+            fail(f"CHANGELOG.md {version}: needs Chinese, one \"---\", then English")
+        elif not found[0] or found[0] != found[1]:
+            fail(f"CHANGELOG.md {version}: both languages need the same categories")
+
+    for number, line in enumerate(lines, 1):
+        where = f"CHANGELOG.md:{number}"
+        if line.startswith("### "):
+            close()
+            if not re.fullmatch(r"### v\d+(\.\d+){1,2}", line):
+                fail(f"{where}: a version heading is \"### vX.Y\"")
+            version, language, found, last, bullets = line[4:], 0, [[], []], -1, 0
+        if version is None or not line:
+            continue
+        block = line.startswith(("#", "**")) or line == "---"
+        if block and (lines[number - 2:number - 1] != [""] or lines[number:number + 1] != [""]) and not line.startswith("### "):
+            fail(f"{where}: needs a blank line before and after")
+        if line.startswith("### "):
+            continue
+        if line == "---":
+            language, last, bullets = language + 1, -1, 0
+            if language > 1:
+                fail(f"{where}: only one \"---\" per version")
+                language = 1
+        elif line.startswith("#### "):
+            names = CHANGE_HEADINGS[language]
+            name, bullets = line[5:], 0
+            if name not in names or names.index(name) <= last:
+                fail(f"{where}: categories are {' / '.join(names)}, in that order, each once")
+            else:
+                last = names.index(name)
+                found[language].append(last)
+        elif re.fullmatch(r"\*\*[^*]+\*\*", line):
+            bullets = 0
+        elif line.startswith("- "):
+            entry, bullets = line[2:], bullets + 1
+            if last < 0:
+                fail(f"{where}: bullet outside a category")
+            if bullets == CHANGE_MAX_GROUP + 1:
+                fail(f"{where}: more than {CHANGE_MAX_GROUP} bullets in a row, split with **group**")
+            size = entry_size(entry, language)
+            limit = CHANGE_MAX_EN if language else CHANGE_MAX_ZH
+            if size > limit:
+                fail(f"{where}: entry too long ({size} > {limit})")
+        else:
+            fail(f"{where}: only headings, **group**, \"- \" bullets and \"---\" are allowed")
+    close()
 
 
 def check_zip(path, name, version_name):
