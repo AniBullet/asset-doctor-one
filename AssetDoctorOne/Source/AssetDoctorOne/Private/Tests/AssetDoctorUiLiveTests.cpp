@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 // The rules page in a real editor window, driven with real input: mouse moves, clicks, typing and keys go through
 // FSlateApplication the way the operating system's would, menus open as their own windows, and the pictures are the
 // window as the editor draws it. This covers what the offscreen screenshot test (AssetDoctorUiShotTests.cpp) cannot:

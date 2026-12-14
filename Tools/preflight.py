@@ -167,14 +167,13 @@ def check_source_tree(uplugin):
             fail(f"not valid UTF-8: {relative}")
             continue
         first = text.lstrip().splitlines()[0] if text.strip() else ""
-        # Every source file must open with the copyright notice; shared test tables (.inl) are included into one that does.
-        if path.suffix != ".inl":
-            if not re.match(r"//\s*Copyright", first):
-                convention(f"no copyright notice on the first line: {relative}")
-            elif copyright_line is None:
-                copyright_line = first
-            elif first != copyright_line:
-                convention(f"copyright notice differs from the other files: {relative}")
+        # Fab review: every source and header file opens with the publisher's name and the year of publication.
+        if not re.match(rf"//\s*Copyright \(c\) 20\d\d {re.escape(str(descriptor.get('CreatedBy', '')))}", first):
+            convention(f"first line needs \"// Copyright (c) <year> {descriptor.get('CreatedBy')}\": {relative}")
+        elif copyright_line is None:
+            copyright_line = first
+        elif first != copyright_line:
+            convention(f"copyright notice differs from the other files: {relative}")
         # Mistakes a compiler would catch, found here without one. FString::Printf and UE_LOG only take a literal
         # format: "Printf(bChinese ? TEXT(...) : TEXT(...), ...)" does not compile.
         for match in re.finditer(r"\bPrintf\((?!\s*TEXT\()|\bUE_LOG\([^,()]+,[^,()]+,(?!\s*TEXT\()", text):

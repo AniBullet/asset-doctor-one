@@ -1,4 +1,4 @@
-# Copyright Bullet.S. MIT License.
+# Copyright (c) 2026 Bullet.S. MIT License.
 #
 # Sample content for the Fab gallery pictures (`.\Dev.ps1 gallery`), run INSIDE the Unreal Editor:
 # a small project folder with the kind of mistakes a real one collects, under /Game/Demo, then its HTML report

@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 //
 // The old project settings file (Config/DefaultAssetDoctorOne.ini, section [/Script/AssetDoctorOne.AssetDoctorOneSettings])
 // read as text, and the profile it stands for. This is the migration: a project that has the file and no profile file gets

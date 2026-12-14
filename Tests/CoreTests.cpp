@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Bullet.S. MIT License.
 // Host tests for the pure C++ core (naming, path and texture rules). Build and run: ./Tests/run.sh
 #include "../AssetDoctorOne/Source/AssetDoctorOne/Private/Core/NameDiff.h"
 #include "../AssetDoctorOne/Source/AssetDoctorOne/Private/Core/NameSolver.h"

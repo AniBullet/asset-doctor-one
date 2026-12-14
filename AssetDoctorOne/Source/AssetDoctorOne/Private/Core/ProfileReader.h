@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 //
 // Reads a profile file: a JSON tree in, an FProfile and the list of things that could not be understood out.
 // The editor module parses the file with the engine's JSON and converts the result into FJsonNode; everything

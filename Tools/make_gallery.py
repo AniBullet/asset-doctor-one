@@ -1,4 +1,4 @@
-# Copyright Bullet.S. MIT License.
+# Copyright (c) 2026 Bullet.S. MIT License.
 #
 # Fab gallery pictures: real editor captures (from the AssetDoctorOne.Gallery test, drawn at 1.5x) placed 1:1 on
 # 1920x1080 cards under a one-line title, plus the HTML report and the command line output. Needs Python Playwright

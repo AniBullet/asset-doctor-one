@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 //
 // Pure C++ naming core. No Unreal headers on purpose: the same file is compiled by the
 // host tests in /Tests (plain g++) and by the editor module (CharT = TCHAR).

@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 
 // The Fab gallery pictures: the panel in a window of its own, drawn offscreen and read back pixel for pixel (no screen,
 // no mouse). Runs only when asked: `.\Dev.ps1 gallery` creates the sample folder (Tools/gallery_content.py), runs this

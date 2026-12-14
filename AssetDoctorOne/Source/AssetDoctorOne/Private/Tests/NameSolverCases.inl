@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Bullet.S. MIT License.
 // Shared by the host tests (Tests/CoreTests.cpp) and the editor automation test.
 // ADO_NAME_CASE(Name, Prefix, Suffix, bCompliant, SuggestedName): affix checks only, body options off
 // Known prefixes in both runners: S_ T_ SM_ SK_ SKEL_ M_ MI_ BP_ A_ E_   Known suffixes: _Cue _Inst

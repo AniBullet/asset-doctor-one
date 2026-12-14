@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 //
 // The profile in memory and the entry resolution: given a profile and an asset (or folder), which entry rules each
 // standard, which rules run at what level, and with which parameters. The scanner and the deep scan ask only this

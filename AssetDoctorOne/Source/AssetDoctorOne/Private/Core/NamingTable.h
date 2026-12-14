@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 //
 // The built-in naming tables, one per scheme of the Naming standard: "Epic" (the default) is Epic's own list and nothing else;
 // "EpicAllar" takes Epic's list first and the Gamemakin (Allar) style guide and community usage where Epic is silent.

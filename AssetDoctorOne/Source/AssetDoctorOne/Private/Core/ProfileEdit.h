@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 //
 // What the rules page does to a profile: tick a rule, pick a severity, pick an option of a parameter or type its own
 // value, change where a row applies, add and remove rows. Everything is driven by the standard descriptions

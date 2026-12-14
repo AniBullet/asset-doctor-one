@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 // Editor: Tools > Session Frontend > Automation > AssetDoctorOne.
 
 #include "CoreMinimal.h"

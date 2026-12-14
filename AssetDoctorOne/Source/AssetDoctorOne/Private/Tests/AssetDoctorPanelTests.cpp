@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 // Editor: Tools > Session Frontend > Automation > AssetDoctorOne. Headless: UnrealEditor-Cmd P.uproject -ExecCmds="Automation RunTests AssetDoctorOne.Panel; Quit" -nullrhi
 
 #include "CoreMinimal.h"
