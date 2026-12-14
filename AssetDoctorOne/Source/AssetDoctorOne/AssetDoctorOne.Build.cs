@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 
 using System.IO;
 using UnrealBuildTool;

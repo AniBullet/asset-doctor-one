@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 //
 // The look of the panel and the rules page, taken from the prototype (docs/design/ui-v2.html): its accent colours and greys,
 // and the few brushes and bits both pages draw with. Colours are written as the prototype's sRGB hex values and converted

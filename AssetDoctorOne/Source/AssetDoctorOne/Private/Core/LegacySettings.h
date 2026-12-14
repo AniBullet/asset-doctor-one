@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 //
 // The rule switches and thresholds of the old project settings (the removed UAssetDoctorOneSettings fields), as plain values,
 // and the profile that is equal to them. LegacyIni.h fills it from the old Config/DefaultAssetDoctorOne.ini: that is the

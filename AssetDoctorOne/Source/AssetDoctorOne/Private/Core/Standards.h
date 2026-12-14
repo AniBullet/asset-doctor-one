@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 //
 // The built-in standards: one description per standard, and the single source of the rule list, the default
 // settings of each standard and (later) the profile editor and the standards catalog.

@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 //
 // The standards catalog and the other JSON the automation entry points print, built from the standard
 // descriptions (Standards.h) and nothing else: what the catalog says can be written into a profile is read by

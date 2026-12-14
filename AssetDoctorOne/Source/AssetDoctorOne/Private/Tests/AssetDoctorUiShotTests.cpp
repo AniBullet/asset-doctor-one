@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 // Screenshots of the rules page, Chinese then English, drawn offscreen while its real handlers are driven step by step.
 // .\Dev.ps1 shot, or: UnrealEditor-Cmd P.uproject -ExecCmds="Automation RunTests AssetDoctorOne.UiShot; Quit" -RenderOffscreen [-UiShotDir=D:\out]
 // PNGs go to Saved/UiShot (or -UiShotDir), each with a .txt listing every text on it and its size. Skipped under -nullrhi.

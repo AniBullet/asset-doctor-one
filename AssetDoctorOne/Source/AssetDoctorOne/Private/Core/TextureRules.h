@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 //
 // Pure C++ texture size rules. No Unreal headers: compiled by the host tests and by the editor module.
 

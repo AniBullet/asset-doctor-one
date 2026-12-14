@@ -1,4 +1,4 @@
-// Copyright Bullet.S. MIT License.
+// Copyright (c) 2026 Bullet.S. MIT License.
 //
 // Writing a profile file: a profile in memory -> JSON tree -> text, and the small edits the panel makes to a file that is
 // already there ("Ignore" adds a line to a list). Entries are written by Catalog.h's EntryToNode, the same shape the

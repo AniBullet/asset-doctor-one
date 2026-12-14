@@ -1,4 +1,4 @@
-# Copyright Bullet.S. MIT License.
+# Copyright (c) 2026 Bullet.S. MIT License.
 #
 # End-to-end smoke test, run INSIDE the Unreal Editor (needs the Python Editor Script Plugin):
 #
