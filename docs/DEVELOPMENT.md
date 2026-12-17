@@ -87,3 +87,17 @@ import unreal
 data = unreal.EditorAssetLibrary.find_asset_data("/Game/Env/T_Rock_N")
 print(data.get_tag_value("CompressionSettings"), data.get_tag_value("SRGB"))
 ```
+
+## macOS 验证
+
+插件描述文件允许 Mac，但 Windows 编译、核心单测和源码评审不能代替 Mac 编辑器验证。没有实际跑过的引擎版本和架构，先不在 Fab 声明为已验证支持。
+
+在装有兼容 Xcode 和 Unreal Engine 的 Mac 上，逐个验证计划发布的引擎版本：
+
+```bash
+./BuildMac.sh "/Users/Shared/Epic Games/UE_5.9"
+```
+
+脚本用 RunUAT BuildPlugin 编译 Mac 编辑器插件，保留引擎默认的 Unity Build 和 shadow 警告，并用 lipo 检查编辑器 dylib 同时包含 arm64 和 x86_64。输出与日志保存在脚本打印的临时目录，不覆盖 Fab 的源码 ZIP。UE 与 Xcode 版本搭配见 [Epic 的 macOS 开发要求](https://dev.epicgames.com/documentation/en-us/unreal-engine/macos-development-requirements-for-unreal-engine)。
+
+编译通过只说明二进制存在。要验证运行体验，另开临时项目：启用插件、从内容浏览器扫描、打开规则页并筛选命名表、保存并重读规则、导出 JSON/HTML。再试 ⌘F、剪贴板和打开 HTML；若宣称支持可选的 Python 或 MCP 功能，再在对应引擎版本实际跑一次。Fab 复审结果与编辑器测试分别记录。
