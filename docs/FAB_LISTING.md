@@ -66,10 +66,12 @@ English & Chinese UI | 中英双语界面
 
 Note | 说明
 • Commit to source control before a large batch rename. 批量改名前请先提交版本控制。
-• This plugin is AI-assisted. Source code: MIT License on GitHub. 插件使用 AI 辅助编写，源码以 MIT 许可在 GitHub 公开。
+• This plugin was developed with AI assistance. 本插件使用 AI 辅助开发。
 ```
 
-## 技术信息（Technical Details，填到每个格式的 Additional information）
+## 技术信息（Technical Information）
+
+在 Fab 的 Unreal Engine 格式中逐项填写。若界面提供独立字段，按字段拆填。保存后重新打开，确认 Technical Information 显示以下内容。
 
 ```
 Features:
@@ -81,17 +83,23 @@ Features:
 Code Modules:
 - AssetDoctorOne (Editor)
 
+Requirements and Plugin Dependencies:
+- Unreal Editor on Windows (Win64). Enable Asset Doctor One and restart the editor.
+- No additional plugins or third-party software are required for the editor UI or command line.
+- Optional: Enable the built-in Model Context Protocol engine plugin on UE 5.8+ to use the MCP tools.
+- Optional: Enable the built-in Python Editor Script Plugin to use the Python API.
+
 Number of Blueprints: 0
 Number of C++ Classes: 3 UObject classes (Blueprint / Python library, commandlet, editor preferences) plus Slate widgets
 Network Replicated: No
 Supported Development Platforms: Windows
 Supported Target Build Platforms: Win64 (editor only, nothing is packaged into the game)
 Documentation: https://github.com/AniBullet/asset-doctor-one#english
-Example Project: Not needed. Tools/gallery_content.py creates a sample folder with typical mistakes.
+Example Project: None. Use an existing project and right-click a folder in the Content Browser.
 Important / Additional Notes:
 - A default scan reads the Asset Registry only and loads no assets; the optional deep scan loads them.
 - Commit to source control before a large batch rename.
-- AI-assisted. MIT License source on GitHub.
+- Developed with AI assistance.
 ```
 
 ## 图（gallery）
@@ -116,7 +124,7 @@ Important / Additional Notes:
 | 视频（可选） | 1920×1080，≤ 300 MB，MP4 / MOV / WEBM | 同上 |
 | 缩略图 | Fab 从第一张图（或视频第一帧）生成 | [发布商品](https://dev.epicgames.com/documentation/en-us/fab/publishing-assets-for-sale-or-free-download-in-fab) |
 | 标题 | 准确简短，建议 30 字符以内 | 同上 |
-| 压缩包 | 一个 zip 一个插件，不加密；含 `.uplugin`、`Source/`、`Content/`、`Config/`，至少一个代码模块；不含 `Binaries/`、`Intermediate/` | [技术要求](https://dev.epicgames.com/documentation/en-us/fab/asset-file-format-and-structure-requirements-in-fab)、[编译排错](https://support.fab.com/s/article/Fab-Plugin-Compilation-Troubleshooting?language=en_US) |
+| 压缩包 | 一个 zip 一个插件，不加密；含 `.uplugin`、`Source/`、`Config/`（按技术审核 省略空 `Content/`），至少一个代码模块；不含 `Binaries/`、`Intermediate/` | [技术要求](https://dev.epicgames.com/documentation/en-us/fab/asset-file-format-and-structure-requirements-in-fab)、[编译排错](https://support.fab.com/s/article/Fab-Plugin-Compilation-Troubleshooting?language=en_US) |
 | 每个引擎版本 | 各传一个 zip，Fab 自己编；编不过退回草稿并附日志 | [发布商品](https://dev.epicgames.com/documentation/en-us/fab/publishing-assets-for-sale-or-free-download-in-fab) |
 | 引擎范围 | 默认编最新三个大版本，更老的要申请；已上架的版本不能改，只能加 | [编译环境](https://support.fab.com/s/article/Fab-Plugin-Compilation-Environment?language=en_US)、[Fab 更新说明](https://forums.unrealengine.com/t/fab-release-notes/2106369/15) |
 | 模块平台 | 每个模块写 `PlatformAllowList` / `PlatformDenyList` | [编译环境](https://support.fab.com/s/article/Fab-Plugin-Compilation-Environment?language=en_US) |
@@ -132,3 +140,11 @@ Important / Additional Notes:
 - `.\Package.ps1` 结尾预检通过，`Packages/Release/` 里每个版本一个 zip
 - `.\Dev.ps1 gallery` 重新生成图，结尾的尺寸 / 大小检查通过
 - 只勾实际编过的引擎版本和平台
+
+## 复提核对
+
+1. 在所有语言的长描述、短描述和技术信息中清除外部许可声明，保留 AI 辅助说明。检查技术信息、文档链接和可选依赖在保存后仍可见。
+2. 每个已选 UE 版本都换成新包链接。如果仍使用 v0.1 同名附件的链接，先确认该链接下载到的是新包。匿名下载各链接，用 `Get-FileHash` 与本地同版本 zip 比对 SHA-256。
+3. 确认以上操作完成后，可在审核备注中填写以下内容。
+
+> We completed the Technical Information section with features, documentation and optional plugin dependencies, including Model Context Protocol for UE 5.8+. We removed the empty Content folder from every submitted archive. Source headers retain the publisher and year only. We removed external licensing references from the listing and verified that the archives contain no external license, EULA or code of conduct files.

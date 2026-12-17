@@ -46,12 +46,12 @@
 | 要求 | 这里怎么满足 |
 |:---|:---|
 | 上传 `.zip`，一个 zip 只含一个插件，不加密 | `Package.ps1` 每个 zip 里只有一个 `AssetDoctorOne/` 文件夹 |
-| 必须包含 `.uplugin`、`Source`、`Content`、`Config` | 插件没有内容资产，打包时补一个空的 `Content/`；预检会查这四项 |
+| 通用文档列出 `.uplugin`、`Source`、`Content`、`Config` | 本插件没有内容资产，按 Fab 技术审核的明确要求省略空 `Content/` |
 | 至少一个代码模块 | `AssetDoctorOne`（Editor） |
 | Fab 会按你勾选的每个引擎版本自动编译；编译失败会退回草稿并给出日志 | 发版前 `BuildAllEngines.ps1` 全过；模块写了 `PlatformAllowList` |
 | 不同引擎版本功能不同才需要分别上传 | 代码是同一份；仍按版本各出一个带 `EngineVersion` 的 zip，上传时不会选错 |
 
-Fab 审核（TRC）要求每个源文件和头文件（含 `.inl`、`.Build.cs`）首行注明发行者和发布年份：`// Copyright (c) 2026 Bullet.S. MIT License.`。
+Fab 审核（TRC）要求每个源文件和头文件（含 `.inl`、`.Build.cs`）首行注明发行者和发布年份：`// Copyright (c) 2026 Bullet.S.`。打包时仅移除源码首行的 MIT 字样，仓库许可不变。商品描述和技术信息不得带外部许可说明。
 
 没在官方文档里查到明确条文、但沿用老商城惯例一并检查的：文件和目录名只用英文字母数字、插件内路径不超过 170 字符。
 
@@ -68,4 +68,4 @@ Fab 审核（TRC）要求每个源文件和头文件（含 `.inl`、`.Build.cs`�
 - 给 agent 的 skill（`Skills/asset-doctor/`）：入口 `SKILL.md` 有 `name` / `description`、不超过 60 行，参考文件都被它链到，文档里没有抄规则清单，文档里写到的命令行选项、Python 函数、MCP 工具在代码里都有
 - `CHANGELOG.md` 有当前版本的小节，且符合“改动记录格式”
 - `README.md`：单行字数上限，中英结构一致
-- zip：顶层只有插件文件夹、四项必备齐全、带 `Skills/asset-doctor/SKILL.md`、`EngineVersion` 和文件名一致、版本号和源码一致
+- zip：顶层只有插件文件夹、描述文件、Source、Config 齐全，无空或未使用的 Content 目录，源码首行只保留版权声明，无常见外部许可或行为准则文件、带 `Skills/asset-doctor/SKILL.md`、`EngineVersion` 和文件名一致、版本号和源码一致

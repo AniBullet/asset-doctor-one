@@ -322,9 +322,9 @@ def check_zip(path, name, version_name):
         if tops != {name}:
             fail(f"{path.name}: must contain exactly one top folder named {name}, found {sorted(tops)}")
             return
-        # Fab: "All Code Plugin products must contain: .uplugin file, Source, Content and Config directories."
-        for required in (f"{name}/{name}.uplugin", f"{name}/Source/", f"{name}/Config/", f"{name}/Content/", f"{name}/Skills/{SKILL_NAME}/SKILL.md"):
-            if not any(entry == required or entry.startswith(required) for entry in entries):
+        files = [entry for entry in entries if not entry.endswith("/")]
+        for required in (f"{name}/{name}.uplugin", f"{name}/Source/", f"{name}/Config/", f"{name}/Skills/{SKILL_NAME}/SKILL.md"):
+            if not any(entry.startswith(required) if required.endswith("/") else entry == required for entry in files):
                 fail(f"{path.name}: {required} is missing")
         for entry in entries:
             if any(part in BUILD_OUTPUT for part in entry.split("/")):
@@ -336,6 +336,20 @@ def check_zip(path, name, version_name):
             fail(f"{path.name}: cannot read the .uplugin ({error})")
             return
         check_descriptor(descriptor, path.name, packaged=True)
+        # Fab technical review: no unused Content folder or external licensing in the delivery.
+        content = f"{name}/Content/"
+        if any(entry.startswith(content) for entry in entries) and (
+            not descriptor.get("CanContainContent") or not any(entry.startswith(content) for entry in files)
+        ):
+            fail(f"{path.name}: empty or unused Content folder")
+        publisher = re.escape(descriptor.get("CreatedBy", ""))
+        for entry in files:
+            if re.match(r"(?i)^(licen[cs]e|copying|eula|code[-_ ]?of[-_ ]?conduct)\b", Path(entry).name):
+                fail(f"{path.name}: external terms file: {entry}")
+            if Path(entry).suffix in SOURCE_EXTENSIONS:
+                first = archive.read(entry).decode("utf-8-sig").partition("\n")[0].rstrip()
+                if not re.fullmatch(rf"// Copyright \(c\) 20\d\d {publisher}\.?", first):
+                    fail(f"{path.name}: expected publisher and year only in header: {entry}")
         if str(descriptor.get("VersionName")) != version_name:
             fail(f"{path.name}: VersionName {descriptor.get('VersionName')} differs from the source tree ({version_name})")
         match = re.search(r"UE(\d+\.\d+)\.zip$", path.name)

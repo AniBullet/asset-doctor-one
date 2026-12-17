@@ -68,21 +68,27 @@ foreach ($Version in $Wanted) {
 
     $Zip = [System.IO.Compression.ZipFile]::Open($ZipPath, [System.IO.Compression.ZipArchiveMode]::Create)
     try {
-        $HasContent = $false
         foreach ($File in $Files) {
             # Zip entries use forward slashes whatever the platform.
             $Relative = $File.FullName.Substring($PluginDir.Length).TrimStart('\', '/') -replace '\\', '/'
-            if ($Relative.StartsWith("Content/")) { $HasContent = $true }
             $Entry = $Zip.CreateEntry("$PluginName/$Relative", [System.IO.Compression.CompressionLevel]::Optimal)
             $Stream = $Entry.Open()
             try {
-                $Bytes = if ($Relative -eq "$PluginName.uplugin") { $Utf8NoBom.GetBytes($Packaged) } else { [System.IO.File]::ReadAllBytes($File.FullName) }
+                if ($Relative -eq "$PluginName.uplugin") {
+                    $Bytes = $Utf8NoBom.GetBytes($Packaged)
+                }
+                elseif ($Relative.StartsWith("Source/") -and $File.Extension -in ".cpp", ".h", ".cs", ".inl") {
+                    # Fab technical review: keep attribution, omit repository license wording only in Fab zips.
+                    $Text = [System.IO.File]::ReadAllText($File.FullName, $Utf8NoBom)
+                    $Bytes = $Utf8NoBom.GetBytes(($Text -creplace '\A(// Copyright [^\r\n]+?) MIT License\.(?=\r?\n|$)', '$1'))
+                }
+                else {
+                    $Bytes = [System.IO.File]::ReadAllBytes($File.FullName)
+                }
                 $Stream.Write($Bytes, 0, $Bytes.Length)
             }
             finally { $Stream.Dispose() }
         }
-        # Fab requires a Content directory in every code plugin, even one without content.
-        if (-not $HasContent) { $null = $Zip.CreateEntry("$PluginName/Content/") }
     }
     finally { $Zip.Dispose() }
 
