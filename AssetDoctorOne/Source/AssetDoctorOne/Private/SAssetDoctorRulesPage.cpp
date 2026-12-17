@@ -1243,12 +1243,12 @@ TSharedRef<SWidget> SAssetDoctorRulesPage::MakeNameTable(int32 Index)
 	};
 	const TFunction<int32()> CountShown = [Matches, Total]()
 	{
-		int32 Shown = 0;
+		int32 MatchingRowCount = 0;
 		for (int32 Row = 0; Row < Total; ++Row)
 		{
-			Shown += Matches(Row) ? 1 : 0;
+			MatchingRowCount += Matches(Row) ? 1 : 0;
 		}
-		return Shown;
+		return MatchingRowCount;
 	};
 	Summary->AddSlot().VAlign(VAlign_Center)
 	[
