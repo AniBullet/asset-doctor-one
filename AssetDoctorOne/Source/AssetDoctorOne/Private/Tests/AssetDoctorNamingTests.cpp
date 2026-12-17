@@ -13,9 +13,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAssetDoctorNameSolverTest, "AssetDoctorOne.Nam
 
 bool FAssetDoctorNameSolverTest::RunTest(const FString& Parameters)
 {
-	using FCoreString = std::basic_string<TCHAR>;
-	const std::vector<FCoreString> KnownPrefixes = { TEXT("S_"), TEXT("T_"), TEXT("SM_"), TEXT("SK_"), TEXT("SKEL_"), TEXT("M_"), TEXT("MI_"), TEXT("BP_"), TEXT("A_"), TEXT("E_") };
-	const std::vector<FCoreString> KnownSuffixes = { TEXT("_Cue"), TEXT("_Inst") };
+	using FNamingTestString = std::basic_string<TCHAR>;
+	const std::vector<FNamingTestString> KnownPrefixes = { TEXT("S_"), TEXT("T_"), TEXT("SM_"), TEXT("SK_"), TEXT("SKEL_"), TEXT("M_"), TEXT("MI_"), TEXT("BP_"), TEXT("A_"), TEXT("E_") };
+	const std::vector<FNamingTestString> KnownSuffixes = { TEXT("_Cue"), TEXT("_Inst") };
 
 	auto RunCase = [&](const TCHAR* Name, const TCHAR* Prefix, const TCHAR* Suffix, bool bCompliant, const TCHAR* Suggested)
 	{
